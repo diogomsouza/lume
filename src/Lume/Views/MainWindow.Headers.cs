@@ -14,7 +14,7 @@ public partial class MainWindow
 {
     private async void CheckController(object sender, RoutedEventArgs e)
     {
-        this.SetStatus("CheckingAura");
+        this.SetStatus("CheckingLighting");
 
         var initial = this.setup;
 
@@ -29,7 +29,7 @@ public partial class MainWindow
 
             if (this.setup == initial && !this.busy && this.ApplyButton.IsEnabled)
             {
-                this.SetStatus(matches ? "Active" : "DifferentProfile", !matches);
+                this.SetStatus(matches switch { true => "Active", false => "DifferentProfile", null => "ControllerReady" }, matches == false);
             }
         }
         catch (Exception error)

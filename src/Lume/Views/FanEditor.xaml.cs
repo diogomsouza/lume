@@ -1,8 +1,18 @@
 using System.Windows;
+using Lume.Lighting;
 using Lume.Shared;
 using static Lume.Localization.Localizer;
 
 namespace Lume.Views;
+
+internal static class FanHeaders
+{
+    internal static bool SharedCpu => Playback.Board.Vendor == BoardVendor.Asus;
+
+    internal static string Cpu => Playback.Board.Vendor is BoardVendor.Msi or BoardVendor.AsRock ? "CPU_FAN1" : "CPU_FAN";
+
+    internal static string Case => Playback.Board.Vendor is BoardVendor.Gigabyte or BoardVendor.Msi ? "SYS" : "CHA";
+}
 
 public partial class FanEditor : Window
 {
@@ -10,7 +20,9 @@ public partial class FanEditor : Window
     {
         public string Name => index == 0 ? T("Processor") : T("Case", index);
 
-        public string Header => index == 0 ? "CPU_FAN + CPU_OPT" : $"CHA_FAN{index}";
+        public string Header => index == 0
+            ? (FanHeaders.SharedCpu ? "CPU_FAN + CPU_OPT" : FanHeaders.Cpu)
+            : $"{FanHeaders.Case}_FAN{index}";
 
         public string Icon => index == 0
             ? "M4,4 H20 V20 H4 Z M8,8 H16 V16 H8 Z M8,1 V4 M16,1 V4 M8,20 V23 M16,20 V23 M1,8 H4 M1,16 H4 M20,8 H23 M20,16 H23"
@@ -30,6 +42,11 @@ public partial class FanEditor : Window
     internal FanEditor(FanPlan plan)
     {
         this.InitializeComponent();
+
+        if (!FanHeaders.SharedCpu)
+        {
+            this.CpuHint.Text = T("CpuSeparate");
+        }
 
         this.rows = [new Row(0, plan.Cpu), new Row(1, plan.Case1), new Row(2, plan.Case2)];
         this.Rows.ItemsSource = this.rows;

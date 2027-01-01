@@ -4,6 +4,8 @@ using System.IO.MemoryMappedFiles;
 using System.Text.Json;
 using Lume.Lighting.Animation;
 using Lume.Lighting.Profiles;
+using Lume.Lighting.Usb;
+using Lume.Shared;
 using Lume.Storage;
 using AuraController = Lume.Lighting.Aura.Aura;
 
@@ -15,6 +17,17 @@ internal static class Playback
     private const string stopName = @"Local\Lume-Aura-Stop";
     private const string readyName = @"Local\Lume-Aura-Active";
     private const string summaryName = @"Local\Lume-Aura-Info";
+
+    internal static BoardInfo Board { get; } = BoardInfo.Read();
+
+    internal static bool NeedsStream(LightingSetup profile)
+    {
+        static bool Animated(Profile output) => output.Enabled && output.Mode != 1;
+
+        return Board.Vendor is BoardVendor.Gigabyte or BoardVendor.Msi
+            ? (profile.Individual ? profile.Channels.Any(Animated) : Animated(profile.Shared))
+            : profile.Streaming;
+    }
 
     public static bool IsActive
     {
@@ -66,7 +79,7 @@ internal static class Playback
 
     // Other readers also receive HID responses. During animation, the window
     // only reads the summary published by the process that owns the USB device.
-    public static (int Count, string Description, bool Matches) Inspect(LightingSetup? profile = null)
+    public static (int Count, string Description, bool? Matches) Inspect(LightingSetup? profile = null)
     {
         using var gate = new Mutex(false, controller);
 
@@ -80,7 +93,7 @@ internal static class Playback
                     using var reader = new BinaryReader(shared.CreateViewStream(0, 0, MemoryMappedFileAccess.Read));
                     int count = reader.ReadByte();
 
-                    return (count, reader.ReadString(), profile?.Streaming == true
+                    return (count, reader.ReadString(), profile != null && NeedsStream(profile)
                         && (!profile.Individual || profile.Channels.Length == count));
                 }
                 catch (FileNotFoundException)
@@ -93,6 +106,13 @@ internal static class Playback
             {
                 try
                 {
+                    if (Board.Vendor != BoardVendor.Asus)
+                    {
+                        using var controller = UsbLighting.Open(Board);
+
+                        return (controller.Count, controller.Description, null);
+                    }
+
                     using var stream = AuraController.Open(out var layout);
                     bool matches = profile is { Streaming: false } && AuraController.Matches(stream, layout, profile);
 
@@ -114,7 +134,7 @@ internal static class Playback
 
         try
         {
-            if (profile.Streaming)
+            if (NeedsStream(profile))
             {
                 Start(profile);
             }
@@ -129,7 +149,7 @@ internal static class Playback
             {
                 var saved = LightingStore.Load();
 
-                if (saved.Streaming)
+                if (NeedsStream(saved))
                 {
                     Start(saved);
                 }
@@ -195,7 +215,8 @@ internal static class Playback
         {
             using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, stopName);
             using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, readyName);
-            using var shared = profile.Streaming ? MemoryMappedFile.CreateOrOpen(summaryName, 1024) : null;
+            bool streaming = NeedsStream(profile);
+            using var shared = streaming ? MemoryMappedFile.CreateOrOpen(summaryName, 1024) : null;
 
             stop.Reset();
 
@@ -206,26 +227,35 @@ internal static class Playback
             {
                 try
                 {
-                    if (!profile.Streaming)
+                    if (!streaming)
                     {
-                        AuraController.Apply(profile);
+                        if (Board.Vendor == BoardVendor.Asus)
+                        {
+                            AuraController.Apply(profile);
+                        }
+                        else
+                        {
+                            using var device = UsbLighting.Open(Board);
+
+                            device.Start(profile);
+                        }
 
                         if (save)
                         {
                             LightingStore.Save(profile);
                         }
 
-                        Program.Log("Lighting profile confirmed.");
+                        Program.Log(Board.Vendor == BoardVendor.Asus ? "Lighting profile confirmed." : "Lighting profile sent.");
 
                         return;
                     }
 
-                    AnimationStream.Run(profile, stop, layout =>
+                    AnimationStream.Run(Board, profile, stop, (count, description) =>
                     {
                         using (var writer = new BinaryWriter(shared!.CreateViewStream()))
                         {
-                            writer.Write((byte)layout.Headers.Count);
-                            writer.Write(layout.Description);
+                            writer.Write((byte)count);
+                            writer.Write(description);
                         }
 
                         if (!started && save)

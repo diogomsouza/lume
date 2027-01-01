@@ -77,14 +77,14 @@
                 <Border Background="#1B1F29" BorderBrush="#3B4252" BorderThickness="1" CornerRadius="11" Padding="15,10">
                     <Grid Width="218">
                         <UniformGrid Columns="1" HorizontalAlignment="Left" TextElement.Foreground="#D2D8E6" TextElement.FontSize="13">
-                            <TextBlock Text="CPU_FAN" Margin="0,4"/>
-                            <TextBlock Text="CPU_OPT" Margin="0,4"/>
-                            <TextBlock Text="CHA_FAN1" Margin="0,4"/>
-                            <TextBlock Text="CHA_FAN2" Margin="0,4"/>
+                            <TextBlock Text="{Binding CpuHeader}" Margin="0,4"/>
+                            <TextBlock Text="CPU_OPT" Visibility="{Binding OptionalVisibility}" Margin="0,4"/>
+                            <TextBlock Text="{Binding CasePrefix, StringFormat={}{0}_FAN1}" Margin="0,4"/>
+                            <TextBlock Text="{Binding CasePrefix, StringFormat={}{0}_FAN2}" Margin="0,4"/>
                         </UniformGrid>
                         <UniformGrid Columns="1" HorizontalAlignment="Right" TextBlock.TextAlignment="Right">
                             <TextBlock Style="{StaticResource SensorValue}" Text="{Binding CpuRpm, StringFormat={}{0} rpm}"/>
-                            <TextBlock Style="{StaticResource SensorValue}" Text="{Binding OptionalRpm, StringFormat={}{0} rpm}"/>
+                            <TextBlock Style="{StaticResource SensorValue}" Text="{Binding OptionalRpm, StringFormat={}{0} rpm}" Visibility="{Binding OptionalVisibility}"/>
                             <TextBlock Style="{StaticResource SensorValue}" Text="{Binding Case1Rpm, StringFormat={}{0} rpm}"/>
                             <TextBlock Style="{StaticResource SensorValue}" Text="{Binding Case2Rpm, StringFormat={}{0} rpm}"/>
                         </UniformGrid>
@@ -261,12 +261,12 @@
                                             </StackPanel>
                                             <Border BorderBrush="#424958" BorderThickness="1,0">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <TextBlock Text="CHA1" Style="{StaticResource SensorLabel}"/>
+                                                    <TextBlock Text="{Binding CasePrefix, StringFormat={}{0}1}" Style="{StaticResource SensorLabel}"/>
                                                     <TextBlock Style="{StaticResource SensorValue}"><Run Text="{Binding Case1Rpm, Mode=OneWay}"/><Run FontSize="10" Text="&#160;rpm"/></TextBlock>
                                                 </StackPanel>
                                             </Border>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <TextBlock Text="CHA2" Style="{StaticResource SensorLabel}"/>
+                                                <TextBlock Text="{Binding CasePrefix, StringFormat={}{0}2}" Style="{StaticResource SensorLabel}"/>
                                                 <TextBlock Style="{StaticResource SensorValue}"><Run Text="{Binding Case2Rpm, Mode=OneWay}"/><Run FontSize="10" Text="&#160;rpm"/></TextBlock>
                                             </StackPanel>
                                         </UniformGrid>

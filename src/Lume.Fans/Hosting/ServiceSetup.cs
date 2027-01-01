@@ -68,7 +68,7 @@ internal static class ServiceSetup
         {
             Sc(exists ? "config" : "create", "binPath=", image, "start=", "auto", "DisplayName=", "Lume - Fan Control");
 
-            Sc("description", "Manages fan profiles and returns control to Q-Fan when Lume exits.");
+            Sc("description", "Manages fan profiles and returns control to the BIOS when Lume exits.");
             Sc("failure", "reset=", "86400", "actions=", "restart/5000/restart/10000/restart/30000");
 
             using var service = new ServiceController(FanService.Name);

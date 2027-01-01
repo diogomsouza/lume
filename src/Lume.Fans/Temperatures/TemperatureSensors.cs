@@ -92,7 +92,7 @@ internal sealed class TemperatureSensors : IDisposable
 
                     var (kind, name) = sensor.Name switch
                     {
-                        "CPU Package" => (TemperatureKind.Package, "CPU Package"),
+                        "CPU Package" or "Core (Tctl/Tdie)" or "Core (Tctl)" => (TemperatureKind.Package, sensor.Name),
                         "Core Max" => (TemperatureKind.Hottest, "Hottest core"),
                         "Core Average" => (TemperatureKind.Average, "Average core temperature"),
                         var n when n.StartsWith("P-Core #", StringComparison.Ordinal) => (TemperatureKind.PerformanceCore, n),

@@ -28,7 +28,7 @@
     <data name="IndividualTip" xml:space="preserve"><value>Configure each header separately</value></data>
     <data name="OneHeader" xml:space="preserve"><value>1 ARGB header</value></data>
     <data name="Headers" xml:space="preserve"><value>{0} ARGB headers</value></data>
-    <data name="Detecting" xml:space="preserve"><value>Detecting Aura controller…</value></data>
+    <data name="Detecting" xml:space="preserve"><value>Detecting lighting controller…</value></data>
     <data name="Unconfirmed" xml:space="preserve"><value>Controller unconfirmed</value></data>
     <data name="Effect" xml:space="preserve"><value>Lighting effect</value></data>
     <data name="Static" xml:space="preserve"><value>Static</value></data>
@@ -83,7 +83,7 @@
     <data name="MonitoringTip" xml:space="preserve"><value>Fan speeds are available, but Lume could not verify the PWM controls and all required sensors.</value></data>
     <data name="Turbo" xml:space="preserve"><value>Turbo</value></data>
     <data name="Full" xml:space="preserve"><value>Full</value></data>
-    <data name="NormalTip" xml:space="preserve"><value>Return all channels to BIOS Q-Fan control</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>Return the controlled fans to automatic BIOS control</value></data>
     <data name="TurboTip" xml:space="preserve"><value>Lume adjusts fan speed from 75% to 100% based on CPU temperature</value></data>
     <data name="FullTip" xml:space="preserve"><value>Keep all channels at 100% while Lume is running</value></data>
     <data name="Custom" xml:space="preserve"><value>Custom</value></data>
@@ -134,27 +134,27 @@
     <data name="Applying" xml:space="preserve"><value>Applying lighting…</value></data>
     <data name="Saved" xml:space="preserve"><value>Lighting saved</value></data>
     <data name="ApplyFailed" xml:space="preserve"><value>Could not apply the profile. Hover here for details.</value></data>
-    <data name="CheckingAura" xml:space="preserve"><value>Checking the Aura controller…</value></data>
+    <data name="CheckingLighting" xml:space="preserve"><value>Checking the lighting controller…</value></data>
     <data name="Active" xml:space="preserve"><value>Lighting profile active</value></data>
     <data name="DifferentProfile" xml:space="preserve"><value>The profile differs from the current lighting. Apply it to update the LEDs.</value></data>
-    <data name="ControllerError" xml:space="preserve"><value>Could not confirm the Aura controller. Hover here for details.</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>Could not confirm the lighting controller. Hover here for details.</value></data>
     <data name="HeaderCountChanged" xml:space="preserve"><value>The number of outputs changed. Review the headers before applying.</value></data>
     <data name="AsusConflict" xml:space="preserve"><value>AsusFanControlService conflict</value></data>
     <data name="AsusConflictTip" xml:space="preserve"><value>The ASUS service is running. To use Lume, disable automatic startup for AsusFanControlService and restart your PC.</value></data>
-    <data name="Restart" xml:space="preserve"><value>Check Q-Fan and restart your PC</value></data>
-    <data name="RestartTip" xml:space="preserve"><value>Another controller is managing the chip or the ASUS settings are still active. Restart without other controllers and check Q-Fan in the BIOS.</value></data>
+    <data name="Restart" xml:space="preserve"><value>Check the BIOS and restart</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>Check automatic fan control in the BIOS. Restart without other fan controllers.</value></data>
     <data name="Recovery" xml:space="preserve"><value>Check cooling and restart your PC</value></data>
-    <data name="RecoveryTip" xml:space="preserve"><value>Lume could not confirm that Q-Fan regained control. Check the fans and restart your PC before using fan profiles.</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>Lume could not confirm automatic control. Check the fans and restart the PC before using fan profiles.</value></data>
     <data name="MissingDriver" xml:space="preserve"><value>PawnIO unavailable</value></data>
     <data name="MissingDriverTip" xml:space="preserve"><value>Check that Windows loaded the PawnIO driver. If the driver was removed, run the Lume installer again.</value></data>
     <data name="Unsupported" xml:space="preserve"><value>Fan control unavailable on this board</value></data>
-    <data name="UnsupportedTip" xml:space="preserve"><value>Lume could not identify the ASUS board, its fan controller, or the fan headers. Check hardware compatibility.</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>Lume could not verify the motherboard, fan controller or headers. Check hardware compatibility.</value></data>
     <data name="SensorFault" xml:space="preserve"><value>Check the sensors and fans</value></data>
-    <data name="SensorFaultTip" xml:space="preserve"><value>Invalid temperature, fan speed, or controller reading. Check all four fans before trying again.</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>Invalid temperature, fan speed or controller reading. Check the connected fans before trying again.</value></data>
     <data name="FanOffline" xml:space="preserve"><value>Fan service unavailable</value></data>
     <data name="FanOfflineTip" xml:space="preserve"><value>Check the LumeFans service and open the copy of Lume installed by the setup wizard.</value></data>
     <data name="UnknownBoard" xml:space="preserve"><value>Unknown motherboard</value></data>
-    <data name="ControllerBusy" xml:space="preserve"><value>The Aura controller is still busy.</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>The lighting controller is still busy.</value></data>
     <data name="OtherVersion" xml:space="preserve"><value>Another version of Lume controls the lights. Choose Exit in its tray menu before detecting devices.</value></data>
     <data name="AnimationFailed" xml:space="preserve"><value>Could not start the animation.</value></data>
     <data name="DirectControlFailed" xml:space="preserve"><value>Lume could not start direct control. Check the log.</value></data>
@@ -178,4 +178,11 @@
     <data name="IncompleteMap" xml:space="preserve"><value>{0} reported an incomplete ARGB channel map.</value></data>
     <data name="InvalidReport" xml:space="preserve"><value>Invalid Aura response for report {0:X2}.</value></data>
     <data name="IconError" xml:space="preserve"><value>Could not load the Lume icon.</value></data>
+    <data name="UsbLayout" xml:space="preserve"><value>The lighting controller’s configuration is incompatible with this effect.</value></data>
+    <data name="UsbUnavailable" xml:space="preserve"><value>No unique compatible lighting controller found for {0}.</value></data>
+    <data name="UsbReply" xml:space="preserve"><value>Invalid response from the USB lighting controller.</value></data>
+    <data name="ControllerReady" xml:space="preserve"><value>Lighting controller detected</value></data>
+    <data name="ControllerConflict" xml:space="preserve"><value>Another fan controller is running</value></data>
+    <data name="ControllerConflictTip" xml:space="preserve"><value>A motherboard utility is active. Restart without it before using fan profiles.</value></data>
+    <data name="CpuSeparate" xml:space="preserve"><value>CPU fan and first two case fans only.</value></data>
 </root>

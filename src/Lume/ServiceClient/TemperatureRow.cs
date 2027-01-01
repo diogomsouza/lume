@@ -28,7 +28,7 @@ internal sealed class TemperatureRow(TemperatureSample sample) : INotifyProperty
 
     public string Label => this.Kind switch
     {
-        TemperatureKind.Package => T("CpuPackage"),
+        TemperatureKind.Package => this.Name == "CPU Package" ? T("CpuPackage") : this.Name.Replace("Core ", "CPU "),
         TemperatureKind.Hottest => T("HottestCore"),
         TemperatureKind.Average => T("AverageCore"),
         TemperatureKind.Memory => T("Module", this.Index + 1),

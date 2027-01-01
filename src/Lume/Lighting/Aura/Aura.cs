@@ -3,32 +3,11 @@ using System.IO;
 using HidSharp;
 using HidSharp.Reports;
 using Lume.Lighting.Profiles;
-using Microsoft.Win32;
 
 namespace Lume.Lighting.Aura;
 
 internal static class Aura
 {
-    public static string? BoardName()
-    {
-        try
-        {
-            using var bios = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
-            string? model = (bios?.GetValue("BaseBoardProduct") as string)?.Trim();
-
-            if (!string.IsNullOrEmpty(model) && model != "Default string" && model != "To be filled by O.E.M.")
-            {
-                return model;
-            }
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            System.Diagnostics.Trace.WriteLine(error);
-        }
-
-        return null;
-    }
-
     private static bool IsAuraInterface(HidDevice device)
     {
         if (device.GetMaxInputReportLength() != 65 || device.GetMaxOutputReportLength() != 65)

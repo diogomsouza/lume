@@ -10,7 +10,7 @@ internal sealed class FanDevice : IFanDevice
 {
     private const string RecoveryKey = @"SOFTWARE\Lume.Fans.Pending";
     private Computer? computer;
-    private string? product;
+    private BoardInfo? identity;
     private FanMap? map;
     private IHardware? cpu;
     private IHardware chip = null!;
@@ -23,31 +23,32 @@ internal sealed class FanDevice : IFanDevice
     {
         get
         {
-            if (ServiceStatus("AsusFanControlService") is { } status && status != ServiceControllerStatus.Stopped)
-            {
-                return FanState.AsusConflict;
-            }
+            var detected = BoardInfo.Read();
 
-            var detected = BoardProduct();
-
-            if (detected == null || (this.product != null && this.product != detected))
+            if (detected.Vendor == BoardVendor.Unknown || (this.identity != null && this.identity != detected))
             {
                 return FanState.Unsupported;
+            }
+
+            bool conflict = detected.Vendor switch
+            {
+                BoardVendor.Asus => Running("AsusFanControlService"),
+                BoardVendor.Gigabyte => Running("GCCService") || Running("GCCMonitorService") || Running("GService"),
+                BoardVendor.Msi => Running("MSI_Central_Service") || Running("MSI Center Service"),
+                BoardVendor.AsRock => Running("AsrSvc") || Running("AsrAOD"),
+                _ => false
+            };
+
+            if (conflict)
+            {
+                return detected.Vendor == BoardVendor.Asus ? FanState.AsusConflict : FanState.ControllerConflict;
             }
 
             return ServiceStatus("PawnIO") == ServiceControllerStatus.Running ? FanState.Ready : FanState.MissingDriver;
         }
     }
 
-    private static string? BoardProduct()
-    {
-        using var bios = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS");
-        var manufacturer = (bios?.GetValue("BaseBoardManufacturer") as string)?.Trim();
-        var model = (bios?.GetValue("BaseBoardProduct") as string)?.Trim();
-
-        return string.Equals(manufacturer, "ASUSTeK COMPUTER INC.", StringComparison.OrdinalIgnoreCase) &&
-            !string.IsNullOrEmpty(model) ? model.ToUpperInvariant() : null;
-    }
+    private static bool Running(string name) => ServiceStatus(name) is { } status && status != ServiceControllerStatus.Stopped;
 
     private static ServiceControllerStatus? ServiceStatus(string name)
     {
@@ -81,7 +82,9 @@ internal sealed class FanDevice : IFanDevice
             // must never be interpreted using another board's physical outputs.
             var owner = key?.GetValue("Product") as string ?? "TUF GAMING B860M-PLUS WIFI";
 
-            return owner == BoardProduct() ? mask : -1;
+            var board = BoardInfo.Read();
+
+            return board.Vendor != BoardVendor.Unknown && owner == board.RecoveryId ? mask : -1;
         }
         set
         {
@@ -89,7 +92,7 @@ internal sealed class FanDevice : IFanDevice
 
             if (value != 0)
             {
-                key.SetValue("Product", this.product ?? throw new InvalidOperationException());
+                key.SetValue("Product", this.identity?.RecoveryId ?? throw new InvalidOperationException());
             }
 
             key.SetValue("Channels", value, RegistryValueKind.DWord);
@@ -98,25 +101,36 @@ internal sealed class FanDevice : IFanDevice
 
     private void Open()
     {
-        this.product = BoardProduct();
+        this.identity = BoardInfo.Read();
+        var candidate = FanMap.ForBoard(this.identity);
         this.computer = new Computer(new Settings()) { IsMotherboardEnabled = true, IsCpuEnabled = true };
         this.computer.Open();
 
-        if (this.product == null ||
+        if (this.identity.Vendor == BoardVendor.Unknown ||
             this.computer.Hardware.Where(h => h.HardwareType == HardwareType.Motherboard).ToArray() is not [var board] ||
-            !board.Name.Trim().Equals("ASUS " + this.product, StringComparison.OrdinalIgnoreCase) ||
-            board.SubHardware.Where(h => h.HardwareType == HardwareType.SuperIO).ToArray() is not [var controller])
+            !board.Name.Trim().Equals(this.identity.Manufacturer + " " + this.identity.Model, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
-        this.chip = controller;
+        var chips = board.SubHardware.Where(h => h.HardwareType == HardwareType.SuperIO).ToArray();
+
+        if (chips.Length > 1 && this.identity.Vendor != BoardVendor.Asus && candidate != null)
+        {
+            chips = chips.Where(h => h.Name == candidate.Chip).ToArray();
+        }
+
+        if (chips.Length != 1)
+        {
+            return;
+        }
+
+        this.chip = chips[0];
         this.chip.Update();
 
         var sensors = this.chip.Sensors;
         var fans = sensors.Where(s => s.SensorType == SensorType.Fan).OrderBy(s => s.Index).ToArray();
         var controls = sensors.Where(s => s.SensorType == SensorType.Control).OrderBy(s => s.Index).ToArray();
-        var candidate = FanMap.ForProduct(this.product);
 
         this.tachometers = FanMap.Monitor(fans);
 
@@ -127,9 +141,13 @@ internal sealed class FanDevice : IFanDevice
             return;
         }
 
-        ISensor optional;
+        ISensor? optional;
 
-        if (candidate.CpuOptional is int index)
+        if (candidate.Banks != FanBanks.Asus)
+        {
+            optional = this.tachometers[1];
+        }
+        else if (candidate.CpuOptional is int index)
         {
             optional = fans[index];
         }
@@ -144,17 +162,18 @@ internal sealed class FanDevice : IFanDevice
             return;
         }
 
-        this.tachometers = [fans[candidate.Outputs[0]], optional, fans[candidate.Outputs[1]], fans[candidate.Outputs[2]]];
+        ISensor Tachometer(int channel) => fans.Single(sensor => sensor.Index == candidate.Outputs[channel]);
+        this.tachometers = [Tachometer(0), optional, Tachometer(1), Tachometer(2)];
         processor.Update();
 
-        if (processor.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Name == "CPU Package").ToArray() is not [var package])
+        if (processor.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Name is "CPU Package" or "Core (Tctl/Tdie)" or "Core (Tctl)").ToArray() is not [var package])
         {
             return;
         }
 
         this.cpu = processor;
         this.temperature = package;
-        this.outputs = candidate.Outputs.Select(i => controls[i].Control).ToArray();
+        this.outputs = candidate.Outputs.Select(i => controls.Single(s => s.Index == i).Control).ToArray();
         this.map = candidate;
     }
 
@@ -201,9 +220,10 @@ internal sealed class FanDevice : IFanDevice
 
             if (!controlsOnly)
             {
+                this.temperature!.ResetMin();
                 this.cpu!.Update();
 
-                if (this.temperature!.Value is float value and >= 5 and <= 110)
+                if (this.temperature.Min is float value and >= 5 and <= 110)
                 {
                     degrees = (int)Math.Ceiling(value);
                 }
@@ -231,6 +251,11 @@ internal sealed class FanDevice : IFanDevice
     // Fail if the format changes. All writes go through the public IControl API.
     internal static FanReading Decode(FanMap map, string report, int[] rpm, int degrees)
     {
+        if (map.Banks == FanBanks.Ite8689)
+        {
+            return DecodeIte(report, rpm, degrees);
+        }
+
         int[] sources = new int[3], modes = new int[3], commands = new int[3];
         int found = 0;
 
@@ -245,7 +270,7 @@ internal sealed class FanDevice : IFanDevice
                 continue;
             }
 
-            int output = row[..4] switch { "0100" => 0, "0200" => 1, "0300" => 2, "0800" => 3, _ => -1 };
+            int output = row[..4] switch { "0100" => 0, "0200" => 1, "0300" => 2, "0800" => 3, "0900" => 4, "0A00" => 5, _ => -1 };
             int index = Array.IndexOf(map.Outputs, output);
 
             if (index < 0 || !char.IsWhiteSpace(row[4]))
@@ -280,7 +305,67 @@ internal sealed class FanDevice : IFanDevice
             throw new InvalidDataException("Incomplete controller report.");
         }
 
-        return new FanReading(sources, modes, commands, rpm, degrees);
+        return new FanReading(sources, modes, commands, rpm, degrees, Banks: map.Banks);
+    }
+
+    // The IT8689E dump contains four banks. Only bank zero has the three
+    // primary fan mode registers and their separate eight-bit PWM commands.
+    private static FanReading DecodeIte(string report, int[] rpm, int degrees)
+    {
+        var rows = new Dictionary<int, string[]>();
+        bool selected = false;
+        bool found = false;
+
+        foreach (string line in report.Split('\n'))
+        {
+            string row = line.Trim();
+
+            if (row.StartsWith("Environment Controller Registers Bank ", StringComparison.Ordinal))
+            {
+                selected = row == "Environment Controller Registers Bank 0";
+
+                if (selected && found)
+                {
+                    throw new InvalidDataException("Duplicate ITE control bank.");
+                }
+
+                found |= selected;
+                continue;
+            }
+
+            if (!selected || row.Length < 3 || !char.IsWhiteSpace(row[2]) || row[..2] is not ("10" or "60" or "70"))
+            {
+                continue;
+            }
+
+            var fields = row.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+
+            if (fields.Length != 17 || !rows.TryAdd(Convert.ToInt32(fields[0], 16), fields))
+            {
+                throw new InvalidDataException("Invalid ITE control bank.");
+            }
+        }
+
+        int ReadByte(int register)
+        {
+            if (!rows.TryGetValue(register & 0xF0, out var fields) ||
+                fields[1 + (register & 15)].Length != 2 ||
+                !byte.TryParse(fields[1 + (register & 15)], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte value))
+            {
+                throw new InvalidDataException("Incomplete ITE control bank.");
+            }
+
+            return value;
+        }
+
+        int main = ReadByte(0x13);
+
+        return new FanReading([main, main, main],
+            [ReadByte(0x15), ReadByte(0x16), ReadByte(0x17)],
+            [ReadByte(0x63), ReadByte(0x6B), ReadByte(0x73)],
+            rpm,
+            degrees,
+            Banks: FanBanks.Ite8689);
     }
 
     public void Set(int channel, int? percent)

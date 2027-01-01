@@ -154,7 +154,7 @@ internal static class TrayHost
                 {
                     var profile = LightingStore.Load();
 
-                    if (!interactive || (profile.Streaming && !Playback.IsActive))
+                    if (!interactive || (Playback.NeedsStream(profile) && !Playback.IsActive))
                     {
                         await Task.Run(() => Playback.Run(profile, save: false));
                     }

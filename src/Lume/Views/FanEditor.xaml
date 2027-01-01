@@ -19,7 +19,7 @@
             </StackPanel>
             <Button Style="{StaticResource CloseButton}" HorizontalAlignment="Right" Margin="0,0,-6,0" IsCancel="True"/>
         </Grid>
-        <TextBlock Text="{DynamicResource Lang.CpuShared}" Foreground="#A6ADC2" Margin="0,4,0,18" TextWrapping="Wrap"/>
+        <TextBlock x:Name="CpuHint" Text="{DynamicResource Lang.CpuShared}" Foreground="#A6ADC2" Margin="0,4,0,18" TextWrapping="Wrap"/>
         <ItemsControl x:Name="Rows">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>

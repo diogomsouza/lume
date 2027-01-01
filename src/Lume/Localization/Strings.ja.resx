@@ -28,7 +28,7 @@
     <data name="IndividualTip" xml:space="preserve"><value>ヘッダーごとに設定</value></data>
     <data name="OneHeader" xml:space="preserve"><value>ARGB ヘッダー 1 個</value></data>
     <data name="Headers" xml:space="preserve"><value>ARGB ヘッダー {0} 個</value></data>
-    <data name="Detecting" xml:space="preserve"><value>Aura コントローラーを検出中…</value></data>
+    <data name="Detecting" xml:space="preserve"><value>照明コントローラーを検出中…</value></data>
     <data name="Unconfirmed" xml:space="preserve"><value>コントローラー未確認</value></data>
     <data name="Effect" xml:space="preserve"><value>照明効果</value></data>
     <data name="Static" xml:space="preserve"><value>固定</value></data>
@@ -83,7 +83,7 @@
     <data name="MonitoringTip" xml:space="preserve"><value>回転数は読み取れますが、PWM 制御と必要なセンサーをすべて確認できませんでした。</value></data>
     <data name="Turbo" xml:space="preserve"><value>ターボ</value></data>
     <data name="Full" xml:space="preserve"><value>最大</value></data>
-    <data name="NormalTip" xml:space="preserve"><value>すべてのチャンネルを BIOS の Q-Fan 制御に戻す</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>ファンを BIOS の自動制御に戻す</value></data>
     <data name="TurboTip" xml:space="preserve"><value>CPU 温度に応じてファン速度を 75～100% に調整</value></data>
     <data name="FullTip" xml:space="preserve"><value>Lume の実行中は全チャンネルを 100% に保つ</value></data>
     <data name="Custom" xml:space="preserve"><value>カスタム</value></data>
@@ -134,27 +134,27 @@
     <data name="Applying" xml:space="preserve"><value>照明を適用中…</value></data>
     <data name="Saved" xml:space="preserve"><value>照明を保存しました</value></data>
     <data name="ApplyFailed" xml:space="preserve"><value>プロファイルを適用できませんでした。ここにポインターを合わせると詳細が表示されます。</value></data>
-    <data name="CheckingAura" xml:space="preserve"><value>Aura コントローラーを確認中…</value></data>
+    <data name="CheckingLighting" xml:space="preserve"><value>照明コントローラーを確認中…</value></data>
     <data name="Active" xml:space="preserve"><value>照明プロファイルが有効です</value></data>
     <data name="DifferentProfile" xml:space="preserve"><value>現在の照明とプロファイルが異なります。適用すると LED が更新されます。</value></data>
-    <data name="ControllerError" xml:space="preserve"><value>Aura コントローラーを確認できませんでした。ここにポインターを合わせると詳細が表示されます。</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>照明コントローラーを確認できませんでした。ここにポインターを合わせると詳細が表示されます。</value></data>
     <data name="HeaderCountChanged" xml:space="preserve"><value>出力数が変わりました。適用前にヘッダーを確認してください。</value></data>
     <data name="AsusConflict" xml:space="preserve"><value>AsusFanControlService と競合しています</value></data>
     <data name="AsusConflictTip" xml:space="preserve"><value>ASUS サービスが実行中です。Lume を使うには、AsusFanControlService の自動起動を無効にして PC を再起動してください。</value></data>
-    <data name="Restart" xml:space="preserve"><value>Q-Fan を確認し、PC を再起動してください</value></data>
-    <data name="RestartTip" xml:space="preserve"><value>別のコントローラーがチップを制御中か、ASUS の設定が有効です。他のコントローラーを起動せずに再起動し、BIOS で Q-Fan を確認してください。</value></data>
+    <data name="Restart" xml:space="preserve"><value>BIOS を確認して再起動してください</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>BIOS でファンの自動制御を確認し、ほかのファン制御ソフトを起動せずに再起動してください。</value></data>
     <data name="Recovery" xml:space="preserve"><value>冷却を確認し、PC を再起動してください</value></data>
-    <data name="RecoveryTip" xml:space="preserve"><value>Q-Fan に制御が戻ったことを確認できませんでした。ファンを確認し、PC を再起動してからファンプロファイルを使用してください。</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>自動制御への復帰を確認できません。ファンを確認し、PC を再起動してからプロファイルを使用してください。</value></data>
     <data name="MissingDriver" xml:space="preserve"><value>PawnIO を利用できません</value></data>
     <data name="MissingDriverTip" xml:space="preserve"><value>Windows で PawnIO ドライバーが読み込まれているか確認してください。削除した場合は Lume のインストーラーを再実行してください。</value></data>
     <data name="Unsupported" xml:space="preserve"><value>このボードではファンを制御できません</value></data>
-    <data name="UnsupportedTip" xml:space="preserve"><value>ASUS マザーボード、ファンコントローラー、またはファン端子を識別できませんでした。ハードウェアの互換性を確認してください。</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>マザーボード、ファンコントローラー、または端子を確認できません。ハードウェアの互換性をご確認ください。</value></data>
     <data name="SensorFault" xml:space="preserve"><value>センサーとファンを確認してください</value></data>
-    <data name="SensorFaultTip" xml:space="preserve"><value>温度、回転数、またはコントローラーの読み取り値が無効です。4 台のファンをすべて確認してから再試行してください。</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>温度、回転数、またはコントローラーの値が無効です。接続したファンを確認してから再試行してください。</value></data>
     <data name="FanOffline" xml:space="preserve"><value>ファンサービスを利用できません</value></data>
     <data name="FanOfflineTip" xml:space="preserve"><value>LumeFans サービスを確認し、セットアップでインストールした Lume を開いてください。</value></data>
     <data name="UnknownBoard" xml:space="preserve"><value>不明なマザーボード</value></data>
-    <data name="ControllerBusy" xml:space="preserve"><value>Aura コントローラーはまだ使用中です。</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>照明コントローラーはまだ使用中です。</value></data>
     <data name="OtherVersion" xml:space="preserve"><value>別のバージョンの Lume が照明を制御しています。デバイスを検出する前に、そちらのトレイメニューで「終了」を選択してください。</value></data>
     <data name="AnimationFailed" xml:space="preserve"><value>アニメーションを開始できませんでした。</value></data>
     <data name="DirectControlFailed" xml:space="preserve"><value>直接制御を開始できませんでした。ログを確認してください。</value></data>
@@ -178,4 +178,11 @@
     <data name="IncompleteMap" xml:space="preserve"><value>{0} が不完全な ARGB チャンネルマップを返しました。</value></data>
     <data name="InvalidReport" xml:space="preserve"><value>レポート {0:X2} に対する Aura の応答が無効です。</value></data>
     <data name="IconError" xml:space="preserve"><value>Lume のアイコンを読み込めませんでした。</value></data>
+    <data name="UsbLayout" xml:space="preserve"><value>照明コントローラーの現在の設定はこの効果に対応していません。</value></data>
+    <data name="UsbUnavailable" xml:space="preserve"><value>{0} に対応する照明コントローラーを特定できませんでした。</value></data>
+    <data name="UsbReply" xml:space="preserve"><value>USB 照明コントローラーからの応答が無効です。</value></data>
+    <data name="ControllerReady" xml:space="preserve"><value>照明コントローラーを検出しました</value></data>
+    <data name="ControllerConflict" xml:space="preserve"><value>別のファン制御ソフトが動作中です</value></data>
+    <data name="ControllerConflictTip" xml:space="preserve"><value>マザーボードの管理ソフトが動作中です。このソフトを自動起動から外して再起動してからファンプロファイルを使用してください。</value></data>
+    <data name="CpuSeparate" xml:space="preserve"><value>CPU ファンと最初の 2 つのケースファンのみが対象です。</value></data>
 </root>

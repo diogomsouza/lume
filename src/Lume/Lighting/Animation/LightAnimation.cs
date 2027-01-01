@@ -116,6 +116,12 @@ public sealed class LightAnimation
 
             int position = (flash.Position * pixels.Length / 8 + loop * 3) % pixels.Length;
             pixels[position] = age == 0 ? bolt : Mix(background, bolt, 0.88);
+
+            if (pixels.Length == 1)
+            {
+                break;
+            }
+
             int halo = Mix(background, bolt, age == 0 ? 0.23 : 0.12);
             pixels[(position + pixels.Length - 1) % pixels.Length] = halo;
             pixels[(position + 1) % pixels.Length] = halo;

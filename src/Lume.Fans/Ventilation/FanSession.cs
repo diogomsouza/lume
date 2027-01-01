@@ -10,6 +10,7 @@ internal sealed class FanSession(IFanDevice device)
     private readonly IFanDevice device = device;
     private readonly int[] target = new int[3];
     private FanPlan current;
+    private FanReading initial;
     private int owned;
     private bool ready;
     private bool closed;
@@ -18,7 +19,7 @@ internal sealed class FanSession(IFanDevice device)
 
     private static FanState Check(FanReading reading, int mask)
     {
-        if (reading.Sources.Contains(0x0B))
+        if (reading.Banks == FanBanks.Asus && reading.Sources.Contains(0x0B))
         {
             return FanState.Restart;
         }
@@ -91,7 +92,15 @@ internal sealed class FanSession(IFanDevice device)
             return this.Fail(FanState.Offline);
         }
 
-        this.ready = true;
+        if (!this.ready)
+        {
+            this.initial = reading;
+            this.ready = true;
+        }
+        else if (!this.Unchanged(reading))
+        {
+            return this.Fail(FanState.Restart);
+        }
 
         // Verify all previously acquired outputs before changing any of them.
         for (int i = 0; i < 3; i++)
@@ -159,6 +168,11 @@ internal sealed class FanSession(IFanDevice device)
                 return this.Fail(state);
             }
 
+            if (!this.Unchanged(reading))
+            {
+                return this.Fail(FanState.Restart);
+            }
+
             for (int i = 0; i < 3; i++)
             {
                 if (this.target[i] != 0 && !Confirmed(reading, i, this.target[i]))
@@ -181,7 +195,13 @@ internal sealed class FanSession(IFanDevice device)
 
     private static bool Confirmed(FanReading reading, int index, int percent)
     {
-        return !reading.Automatic(index) && Math.Abs(reading.Commands[index] - percent * 2.55) <= 1.1;
+        return reading.Manual(index) && Math.Abs(reading.Commands[index] - percent * 2.55) <= 1.1;
+    }
+
+    private bool Unchanged(FanReading reading)
+    {
+        return reading.Banks == this.initial.Banks && reading.Sources.SequenceEqual(this.initial.Sources) &&
+            Enumerable.Range(0, 3).All(i => reading.Manual(i) || reading.Modes[i] == this.initial.Modes[i]);
     }
 
     private FanStatus Fail(FanState reason)
@@ -210,6 +230,7 @@ internal sealed class FanSession(IFanDevice device)
         // A failed RPM sensor or an inaccessible EC must not prevent release.
         var last = this.device.Read(controlsOnly: true);
         bool stillOwner = true;
+        int released = 0;
         Exception? releaseError = null;
 
         for (int i = 0; i < 3; i++)
@@ -219,11 +240,13 @@ internal sealed class FanSession(IFanDevice device)
                 continue;
             }
 
-            if (last.Sources[i] == 0x1C && last.Modes[i] == 0)
+            if (last.Banks == this.initial.Banks && last.Sources[i] == this.initial.Sources[i] && last.Manual(i))
             {
                 try
                 {
                     this.device.Set(i, null);
+
+                    released |= 1 << i;
                 }
                 catch (Exception error)
                 {
@@ -233,16 +256,19 @@ internal sealed class FanSession(IFanDevice device)
             }
             else
             {
-                // ASUS may have reclaimed the channel. Close also writes the previous values.
+                // Firmware may have reclaimed the channel. Close also writes the previous values.
                 stillOwner = false;
             }
         }
 
         var actual = this.device.Read(controlsOnly: true);
 
-        if (Enumerable.Range(0, 3).Any(i => (this.owned & (1 << i)) != 0 && !actual.Automatic(i)))
+        if (actual.Banks != this.initial.Banks || Enumerable.Range(0, 3)
+            .Any(i =>
+                (this.owned & (1 << i)) != 0 &&
+                (!actual.Automatic(i) || ((released & (1 << i)) != 0 && (actual.Modes[i] != this.initial.Modes[i] || actual.Sources[i] != this.initial.Sources[i])))))
         {
-            throw new IOException("The controller did not confirm the return to Q-Fan.", releaseError);
+            throw new IOException("The controller did not confirm the return to firmware control.", releaseError);
         }
 
         this.device.Pending = 0;

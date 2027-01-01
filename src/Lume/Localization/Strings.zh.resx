@@ -28,7 +28,7 @@
     <data name="IndividualTip" xml:space="preserve"><value>单独配置每个接口</value></data>
     <data name="OneHeader" xml:space="preserve"><value>1 个 ARGB 接口</value></data>
     <data name="Headers" xml:space="preserve"><value>{0} 个 ARGB 接口</value></data>
-    <data name="Detecting" xml:space="preserve"><value>正在检测 Aura 控制器…</value></data>
+    <data name="Detecting" xml:space="preserve"><value>正在检测灯光控制器…</value></data>
     <data name="Unconfirmed" xml:space="preserve"><value>控制器未确认</value></data>
     <data name="Effect" xml:space="preserve"><value>灯光效果</value></data>
     <data name="Static" xml:space="preserve"><value>常亮</value></data>
@@ -83,7 +83,7 @@
     <data name="MonitoringTip" xml:space="preserve"><value>可读取转速，但 Lume 无法确认 PWM 控制和所有必需的传感器。</value></data>
     <data name="Turbo" xml:space="preserve"><value>加速</value></data>
     <data name="Full" xml:space="preserve"><value>全速</value></data>
-    <data name="NormalTip" xml:space="preserve"><value>将所有通道交还 BIOS 的 Q-Fan 控制</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>将风扇交还 BIOS 自动控制</value></data>
     <data name="TurboTip" xml:space="preserve"><value>根据 CPU 温度在 75% 至 100% 之间调节风扇转速</value></data>
     <data name="FullTip" xml:space="preserve"><value>Lume 运行时让所有通道保持 100%</value></data>
     <data name="Custom" xml:space="preserve"><value>自定义</value></data>
@@ -134,27 +134,27 @@
     <data name="Applying" xml:space="preserve"><value>正在应用灯光设置…</value></data>
     <data name="Saved" xml:space="preserve"><value>灯光设置已保存</value></data>
     <data name="ApplyFailed" xml:space="preserve"><value>无法应用配置。将鼠标悬停在此处可查看详情。</value></data>
-    <data name="CheckingAura" xml:space="preserve"><value>正在检查 Aura 控制器…</value></data>
+    <data name="CheckingLighting" xml:space="preserve"><value>正在检查灯光控制器…</value></data>
     <data name="Active" xml:space="preserve"><value>灯光配置已启用</value></data>
     <data name="DifferentProfile" xml:space="preserve"><value>配置与当前灯光不同。请应用配置以更新 LED。</value></data>
-    <data name="ControllerError" xml:space="preserve"><value>无法确认 Aura 控制器。将鼠标悬停在此处可查看详情。</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>无法确认灯光控制器。将鼠标悬停在此处可查看详情。</value></data>
     <data name="HeaderCountChanged" xml:space="preserve"><value>输出数量已更改。请在应用前检查接口。</value></data>
     <data name="AsusConflict" xml:space="preserve"><value>与 AsusFanControlService 冲突</value></data>
     <data name="AsusConflictTip" xml:space="preserve"><value>ASUS 服务正在运行。要使用 Lume，请禁用 AsusFanControlService 的自动启动并重启电脑。</value></data>
-    <data name="Restart" xml:space="preserve"><value>请检查 Q-Fan 并重启电脑</value></data>
-    <data name="RestartTip" xml:space="preserve"><value>其他控制器正在管理芯片，或 ASUS 设置仍然有效。请重启电脑，不要启动其他控制器，并在 BIOS 中检查 Q-Fan。</value></data>
+    <data name="Restart" xml:space="preserve"><value>检查 BIOS 并重启电脑</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>请检查 BIOS 中的风扇自动控制设置，重启电脑时不要运行其他风扇控制程序。</value></data>
     <data name="Recovery" xml:space="preserve"><value>请检查散热并重启电脑</value></data>
-    <data name="RecoveryTip" xml:space="preserve"><value>Lume 无法确认 Q-Fan 是否已重新接管控制。使用风扇配置前，请检查风扇并重启电脑。</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>无法确认自动控制已恢复。请先检查风扇并重启电脑，然后再使用风扇配置。</value></data>
     <data name="MissingDriver" xml:space="preserve"><value>PawnIO 不可用</value></data>
     <data name="MissingDriverTip" xml:space="preserve"><value>请检查 Windows 是否已加载 PawnIO 驱动程序。如果驱动程序已被删除，请重新运行 Lume 安装程序。</value></data>
     <data name="Unsupported" xml:space="preserve"><value>此主板不支持风扇控制</value></data>
-    <data name="UnsupportedTip" xml:space="preserve"><value>Lume 无法识别 ASUS 主板、风扇控制器或风扇接口。请检查硬件兼容性。</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>无法确认主板、风扇控制器或风扇接口。请检查硬件兼容性。</value></data>
     <data name="SensorFault" xml:space="preserve"><value>请检查传感器和风扇</value></data>
-    <data name="SensorFaultTip" xml:space="preserve"><value>温度、转速或控制器读数无效。请检查全部四个风扇后再试。</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>温度、风扇转速或控制器读数无效。请检查已连接的风扇后重试。</value></data>
     <data name="FanOffline" xml:space="preserve"><value>风扇服务不可用</value></data>
     <data name="FanOfflineTip" xml:space="preserve"><value>请检查 LumeFans 服务，并打开由安装向导安装的 Lume。</value></data>
     <data name="UnknownBoard" xml:space="preserve"><value>未知主板</value></data>
-    <data name="ControllerBusy" xml:space="preserve"><value>Aura 控制器仍在忙碌中。</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>灯光 控制器仍在忙碌中。</value></data>
     <data name="OtherVersion" xml:space="preserve"><value>另一版本的 Lume 正在控制灯光。检测设备前，请在该版本的托盘菜单中选择“退出”。</value></data>
     <data name="AnimationFailed" xml:space="preserve"><value>无法启动动画。</value></data>
     <data name="DirectControlFailed" xml:space="preserve"><value>Lume 无法启动直接控制。请查看日志。</value></data>
@@ -178,4 +178,11 @@
     <data name="IncompleteMap" xml:space="preserve"><value>{0} 返回的 ARGB 通道映射不完整。</value></data>
     <data name="InvalidReport" xml:space="preserve"><value>Aura 对报告 {0:X2} 的响应无效。</value></data>
     <data name="IconError" xml:space="preserve"><value>无法加载 Lume 图标。</value></data>
+    <data name="UsbLayout" xml:space="preserve"><value>灯光控制器的配置与此效果不兼容。</value></data>
+    <data name="UsbUnavailable" xml:space="preserve"><value>无法为 {0} 确定唯一兼容的灯光控制器。</value></data>
+    <data name="UsbReply" xml:space="preserve"><value>USB 灯光控制器响应无效。</value></data>
+    <data name="ControllerReady" xml:space="preserve"><value>已检测到灯光控制器</value></data>
+    <data name="ControllerConflict" xml:space="preserve"><value>其他风扇控制程序正在运行</value></data>
+    <data name="ControllerConflictTip" xml:space="preserve"><value>主板管理服务正在运行。请禁止该服务自动启动并重启电脑后再使用风扇配置。</value></data>
+    <data name="CpuSeparate" xml:space="preserve"><value>仅控制 CPU 风扇和前两个机箱风扇。</value></data>
 </root>

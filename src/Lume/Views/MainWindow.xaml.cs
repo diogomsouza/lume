@@ -6,7 +6,6 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Lume.Controls;
 using Lume.Lighting;
-using Lume.Lighting.Aura;
 using Lume.Lighting.Profiles;
 using Lume.Localization;
 using Lume.ServiceClient;
@@ -71,7 +70,7 @@ public partial class MainWindow : Window
         this.heartbeat.Tick += (_, _) => this.PollFans();
         this.IsVisibleChanged += this.RefreshVentilation;
 
-        if (Aura.BoardName() is string model)
+        if (Playback.Board.Model is { Length: > 0 } model)
         {
             this.Board.Text = model;
         }

@@ -88,6 +88,9 @@ public partial class MainWindow
 
             var speeds = new
             {
+                CpuHeader = FanHeaders.Cpu,
+                OptionalVisibility = FanHeaders.SharedCpu || status.OptionalRpm >= 0 ? Visibility.Visible : Visibility.Collapsed,
+                CasePrefix = FanHeaders.Case,
                 CpuRpm = Speed(status.CpuRpm),
                 OptionalRpm = Speed(status.OptionalRpm),
                 Case1Rpm = Speed(status.Case1Rpm),
@@ -122,6 +125,7 @@ public partial class MainWindow
         string message = state switch
         {
             FanState.AsusConflict => "AsusConflict",
+            FanState.ControllerConflict => "ControllerConflict",
             FanState.Restart => "Restart",
             FanState.Recovery => "Recovery",
             FanState.MissingDriver => "MissingDriver",

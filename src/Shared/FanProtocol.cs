@@ -8,10 +8,10 @@ internal enum FanMode : byte { Normal, Turbo, Full }
 
 internal enum FanState : byte
 {
-    Ready, AsusConflict, Restart, MissingDriver, Unsupported, SensorFault, Recovery, Offline, Monitoring
+    Ready, AsusConflict, Restart, MissingDriver, Unsupported, SensorFault, Recovery, Offline, Monitoring, ControllerConflict
 }
 
-// Logical protocol order. CPU_FAN and CPU_OPT share one output.
+// Logical protocol order. The board map determines the three physical outputs.
 internal readonly record struct FanPlan(FanMode Cpu, FanMode Case1, FanMode Case2)
 {
     public bool Valid => this.Cpu <= FanMode.Full && this.Case1 <= FanMode.Full && this.Case2 <= FanMode.Full;
@@ -93,7 +93,7 @@ internal static class FanProtocol
 
     public static FanStatus ParseResponse(byte[] bytes)
     {
-        if (bytes[0] > (byte)FanState.Monitoring)
+        if (bytes[0] > (byte)FanState.ControllerConflict)
         {
             throw new InvalidDataException("Unknown response.");
         }

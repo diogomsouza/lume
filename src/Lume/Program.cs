@@ -3,7 +3,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using Lume.Lighting;
-using Lume.Lighting.Aura;
 using Lume.Lighting.Profiles;
 using Lume.Storage;
 using Lume.Tray;
@@ -35,7 +34,7 @@ internal static partial class Program
             if (args is ["--detect"])
             {
                 string report = Path.Combine(AppPaths.DataFolder, "controlador.txt");
-                string board = (Aura.BoardName() ?? "Unknown motherboard") + Environment.NewLine;
+                string board = (Playback.Board.Model.Length == 0 ? "Unknown motherboard" : Playback.Board.Model) + Environment.NewLine;
 
                 try
                 {
@@ -68,7 +67,7 @@ internal static partial class Program
                 using var confirmed = EventWaitHandle.OpenExisting(signal);
                 var profile = LightingSetup.Parse(json);
 
-                if (!profile.Streaming)
+                if (!Playback.NeedsStream(profile))
                 {
                     return 1;
                 }

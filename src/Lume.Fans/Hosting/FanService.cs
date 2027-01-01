@@ -180,7 +180,7 @@ internal sealed partial class FanService : ServiceBase
 
         if (worker.ExitCode != 0)
         {
-            Program.Log(new IOException("Could not confirm Q-Fan control. Check the cooling system and restart your PC."));
+            Program.Log(new IOException("Could not confirm automatic fan control. Check the cooling system and restart your PC."));
         }
     }
 

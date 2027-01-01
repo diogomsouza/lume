@@ -28,7 +28,7 @@
     <data name="IndividualTip" xml:space="preserve"><value>Configurer chaque connecteur séparément</value></data>
     <data name="OneHeader" xml:space="preserve"><value>1 connecteur ARGB</value></data>
     <data name="Headers" xml:space="preserve"><value>{0} connecteurs ARGB</value></data>
-    <data name="Detecting" xml:space="preserve"><value>Détection du contrôleur Aura…</value></data>
+    <data name="Detecting" xml:space="preserve"><value>Détection du contrôleur d’éclairage…</value></data>
     <data name="Unconfirmed" xml:space="preserve"><value>Contrôleur non confirmé</value></data>
     <data name="Effect" xml:space="preserve"><value>Effet lumineux</value></data>
     <data name="Static" xml:space="preserve"><value>Fixe</value></data>
@@ -83,7 +83,7 @@
     <data name="MonitoringTip" xml:space="preserve"><value>Lume lit les vitesses, mais n’a pas pu vérifier les commandes PWM et tous les capteurs requis.</value></data>
     <data name="Turbo" xml:space="preserve"><value>Turbo</value></data>
     <data name="Full" xml:space="preserve"><value>Max.</value></data>
-    <data name="NormalTip" xml:space="preserve"><value>Rendre à Q-Fan le contrôle de tous les canaux dans le BIOS</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>Rétablir le contrôle automatique des ventilateurs par le BIOS</value></data>
     <data name="TurboTip" xml:space="preserve"><value>Lume ajuste la vitesse de 75 à 100 % selon la température du processeur</value></data>
     <data name="FullTip" xml:space="preserve"><value>Maintenir tous les canaux à 100 % tant que Lume fonctionne</value></data>
     <data name="Custom" xml:space="preserve"><value>Personnalisé</value></data>
@@ -134,27 +134,27 @@
     <data name="Applying" xml:space="preserve"><value>Application de l’éclairage…</value></data>
     <data name="Saved" xml:space="preserve"><value>Éclairage enregistré</value></data>
     <data name="ApplyFailed" xml:space="preserve"><value>Impossible d’appliquer le profil. Survolez ce message pour plus de détails.</value></data>
-    <data name="CheckingAura" xml:space="preserve"><value>Vérification du contrôleur Aura…</value></data>
+    <data name="CheckingLighting" xml:space="preserve"><value>Vérification du contrôleur d’éclairage…</value></data>
     <data name="Active" xml:space="preserve"><value>Profil d’éclairage actif</value></data>
     <data name="DifferentProfile" xml:space="preserve"><value>Le profil diffère de l’éclairage actuel. Appliquez-le pour mettre à jour les LED.</value></data>
-    <data name="ControllerError" xml:space="preserve"><value>Contrôleur Aura non confirmé. Survolez ce message pour plus de détails.</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>Contrôleur d’éclairage non confirmé. Survolez ce message pour plus de détails.</value></data>
     <data name="HeaderCountChanged" xml:space="preserve"><value>Le nombre de sorties a changé. Vérifiez les connecteurs avant d’appliquer le profil.</value></data>
     <data name="AsusConflict" xml:space="preserve"><value>Conflit avec AsusFanControlService</value></data>
     <data name="AsusConflictTip" xml:space="preserve"><value>Le service ASUS est actif. Pour utiliser Lume, désactivez le démarrage automatique d’AsusFanControlService et redémarrez le PC.</value></data>
-    <data name="Restart" xml:space="preserve"><value>Vérifiez Q-Fan et redémarrez le PC</value></data>
-    <data name="RestartTip" xml:space="preserve"><value>Un autre contrôleur gère la puce ou les réglages ASUS sont encore actifs. Redémarrez sans autre contrôleur et vérifiez Q-Fan dans le BIOS.</value></data>
+    <data name="Restart" xml:space="preserve"><value>Vérifiez le BIOS et redémarrez</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>Vérifiez la régulation automatique dans le BIOS et redémarrez sans autre logiciel de contrôle des ventilateurs.</value></data>
     <data name="Recovery" xml:space="preserve"><value>Vérifiez le refroidissement et redémarrez</value></data>
-    <data name="RecoveryTip" xml:space="preserve"><value>Lume n’a pas pu confirmer la reprise du contrôle par Q-Fan. Vérifiez les ventilateurs et redémarrez le PC avant d’utiliser les profils.</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>Lume n’a pas pu confirmer le contrôle automatique. Vérifiez les ventilateurs et redémarrez avant d’utiliser les profils.</value></data>
     <data name="MissingDriver" xml:space="preserve"><value>PawnIO indisponible</value></data>
     <data name="MissingDriverTip" xml:space="preserve"><value>Vérifiez que Windows a chargé le pilote PawnIO. S’il a été supprimé, relancez le programme d’installation de Lume.</value></data>
     <data name="Unsupported" xml:space="preserve"><value>Contrôle indisponible sur cette carte</value></data>
-    <data name="UnsupportedTip" xml:space="preserve"><value>Lume n’a pas pu identifier la carte ASUS, le contrôleur ou les connecteurs de ventilateurs. Vérifiez la compatibilité du matériel.</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>Carte mère, contrôleur ou connecteurs des ventilateurs non reconnus. Vérifiez la compatibilité matérielle.</value></data>
     <data name="SensorFault" xml:space="preserve"><value>Vérifiez les capteurs et les ventilateurs</value></data>
-    <data name="SensorFaultTip" xml:space="preserve"><value>Mesure de température, de vitesse ou du contrôleur non valide. Vérifiez les quatre ventilateurs avant de réessayer.</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>Température, vitesse ou lecture du contrôleur non valide. Vérifiez les ventilateurs branchés avant de réessayer.</value></data>
     <data name="FanOffline" xml:space="preserve"><value>Service de ventilation indisponible</value></data>
     <data name="FanOfflineTip" xml:space="preserve"><value>Vérifiez le service LumeFans et ouvrez la version de Lume installée par l’assistant.</value></data>
     <data name="UnknownBoard" xml:space="preserve"><value>Carte mère inconnue</value></data>
-    <data name="ControllerBusy" xml:space="preserve"><value>Le contrôleur Aura est toujours occupé.</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>Le contrôleur d’éclairage est toujours occupé.</value></data>
     <data name="OtherVersion" xml:space="preserve"><value>Une autre version de Lume contrôle les LED. Choisissez Quitter dans son menu de notification avant de détecter les appareils.</value></data>
     <data name="AnimationFailed" xml:space="preserve"><value>Impossible de démarrer l’animation.</value></data>
     <data name="DirectControlFailed" xml:space="preserve"><value>Lume n’a pas pu démarrer le contrôle direct. Consultez le journal.</value></data>
@@ -178,4 +178,11 @@
     <data name="IncompleteMap" xml:space="preserve"><value>{0} a signalé une affectation incomplète des canaux ARGB.</value></data>
     <data name="InvalidReport" xml:space="preserve"><value>Réponse Aura non valide pour le rapport {0:X2}.</value></data>
     <data name="IconError" xml:space="preserve"><value>Impossible de charger l’icône de Lume.</value></data>
+    <data name="UsbLayout" xml:space="preserve"><value>La configuration du contrôleur d’éclairage est incompatible avec cet effet.</value></data>
+    <data name="UsbUnavailable" xml:space="preserve"><value>Impossible d’identifier un contrôleur d’éclairage unique compatible avec {0}.</value></data>
+    <data name="UsbReply" xml:space="preserve"><value>Réponse non valide du contrôleur d’éclairage USB.</value></data>
+    <data name="ControllerReady" xml:space="preserve"><value>Contrôleur d’éclairage détecté</value></data>
+    <data name="ControllerConflict" xml:space="preserve"><value>Autre contrôle des ventilateurs actif</value></data>
+    <data name="ControllerConflictTip" xml:space="preserve"><value>Un service de la carte mère est actif. Redémarrez sans ce service avant d’utiliser les profils des ventilateurs.</value></data>
+    <data name="CpuSeparate" xml:space="preserve"><value>Uniquement le ventilateur du processeur et les deux premiers du boîtier.</value></data>
 </root>

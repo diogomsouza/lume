@@ -167,7 +167,7 @@ The bundled PawnIO installer works offline. Setup preserves any registered drive
 
 Click the tray icon near the clock to open Lume. Windows may place it in the hidden icons menu. **X** and **Alt + F4** hide the window while monitoring and animations continue. To stop the app, right-click the tray icon and choose **Exit**.
 
-**Lighting settings are saved per account. Fan profiles last only for the current session.** Use **Apply and save** for lighting. Selecting a fan profile applies it immediately.
+**Lighting and fan profiles are saved separately for each Windows account.** Use **Apply and save** for lighting. Lume automatically saves a fan profile once the service confirms your selection.
 
 ![Lume showing the Storm effect, background and flash colors, fan profiles, and sample fan speeds and temperatures](docs/images/lume.png)
 
@@ -212,7 +212,7 @@ When you open an older Storm palette, Lume pairs each flash with the original ba
 
 Lume stores your lighting profile in `%LOCALAPPDATA%\Lume\perfil.json`. The first time you use **Individual**, each output receives a copy of the shared profile. Switching modes preserves both sets of settings. At sign-in, Lume restores the mode selected when you saved. Older profiles open in **Synced** mode and convert to the new format only when you save. Earlier versions cannot read the new format.
 
-With automatic startup enabled, `Lume.exe --login` restores the saved profile and keeps the tray icon visible even when the LEDs are off. If the account has no saved profile, Lume exits immediately. The controller may show a rainbow before sign-in. Lume tries to restore direct mode after sleep.
+Lume restores the saved lighting when you launch it, including when the LEDs are off. With automatic startup enabled, `Lume.exe --login` restores saved settings in the tray. If the account has neither a lighting profile nor a fan preference, Lume exits immediately. The controller may show a rainbow before sign-in. Lume tries to restore direct mode after sleep.
 
 Lume animates **Color cycle**, **Rainbow** and **Storm** in one background process. It also renders **Breathing** and **Blink** on Gigabyte and MSI, and on ASRock when a palette animation shares the controller. Otherwise ASUS and ASRock run the single-color effects in hardware. Pixel effects repeat in blocks of eight LEDs to match Corsair RS120 ARGB fans. Other fans can have different LED layouts.
 
@@ -229,7 +229,9 @@ Choose a profile below the fan preview. The speed bar shows the main CPU fan and
 | **Full** | Requests 100% PWM. Actual speed depends on the fan. |
 | **Custom** | Click the settings icon next to **Full** to choose a profile for each group. Unavailable groups are marked **Read only**. On supported ASUS boards, CPU_FAN and CPU_OPT share a signal. Both case outputs operate independently. |
 
-Lume keeps manual profiles active while it runs in the tray. Choose **Normal** to return control to the BIOS while keeping Lume open. **Exit** also requests automatic control. Lume does not reapply manual speeds at sign-in, after a lost connection, or after sleep.
+Starting with **v2.1.1**, Lume remembers **Turbo**, **Full** and custom combinations in `%LOCALAPPDATA%\Lume\ventoinhas.json`. Choose **Normal** to clear the saved override and return control to the BIOS. Earlier versions kept the selection in memory, so you may need to select it once after upgrading.
+
+Closing the window keeps the active profile running in the tray. **Exit** requests automatic BIOS control and keeps your preference for the next launch. When Lume starts, it checks the motherboard, available fan groups and live service readings before requesting the saved profile. If a controller conflicts, the set of available fan groups changes or sensor checks fail, Lume skips the request. After sleep or a lost connection, Lume waits for you to select a profile or restart the app before requesting manual control again.
 
 > **Use only one fan controller at a time.** Lume detects some competing vendor services. If it cannot confirm a return to automatic control, check the cooling system and restart the PC before using fan profiles again.
 
@@ -332,11 +334,11 @@ Choose **Exit** from the tray menu, build the portable version, and run `.\scrip
 Pushing a stable tag in the format `vMAJOR.MINOR.PATCH` triggers the [release workflow](.github/workflows/release.yml). GitHub Actions uses the repository's automatic token. Only the release job has write access.
 
 1. Set `Version` in [src/Directory.Build.props](src/Directory.Build.props) and push the commit to GitHub.
-2. Create and push the matching tag on the release commit. For version 2.1.0, run the following commands.
+2. Create and push the matching tag on the release commit. For version 2.1.1, run the following commands.
 
    ```powershell
-   git tag -a v2.1.0 -m "Lume 2.1.0"
-   git push origin v2.1.0
+   git tag -a v2.1.1 -m "Lume 2.1.1"
+   git push origin v2.1.1
    ```
 
 3. Follow the run on the **Actions** tab. The workflow checks the tag, runs the tests, builds the installer on Windows, and verifies its version and SHA-256 checksum before creating the release. It uploads only the installer and the checksum file as release assets.

@@ -7,6 +7,7 @@ using Lume.Controls;
 using Lume.Lighting;
 using Lume.Lighting.Profiles;
 using Lume.Lighting.Usb;
+using Lume.Storage;
 using static Lume.Localization.Localizer;
 
 namespace Lume.Views;
@@ -24,6 +25,13 @@ public partial class MainWindow
 
         try
         {
+            var restoreError = await this.lightingReady;
+
+            if (this.busy || this.Dispatcher.HasShutdownStarted)
+            {
+                return;
+            }
+
             var (count, description, matches, support) = await Task.Run(() => Playback.Inspect(initial));
 
             if (!this.busy)
@@ -33,6 +41,17 @@ public partial class MainWindow
 
             if (this.setup == initial && !this.busy && this.ApplyButton.IsEnabled)
             {
+                if (restoreError != null)
+                {
+                    this.SetStatus("ApplyFailed", true, LightingError.Detail(restoreError));
+                    return;
+                }
+
+                if (!LightingStore.HasProfile)
+                {
+                    matches = null;
+                }
+
                 this.SetStatus(matches switch { true => "Active", false => "DifferentProfile", null => "ControllerReady" }, matches == false);
             }
         }

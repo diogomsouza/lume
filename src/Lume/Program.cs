@@ -23,10 +23,9 @@ internal static partial class Program
 
         try
         {
-            // Startup is registered system-wide. Only restore lighting for accounts with a saved profile.
-            if (args is ["--login"] && !LightingStore.HasProfile)
+            if (interactive || args is ["--login"])
             {
-                return 0;
+                return TrayHost.Run(interactive);
             }
 
             Directory.CreateDirectory(AppPaths.DataFolder);
@@ -50,11 +49,6 @@ internal static partial class Program
                 }
             }
 
-            if (interactive || args is ["--login"])
-            {
-                return TrayHost.Run(interactive);
-            }
-
             if (args is ["--restore"])
             {
                 Playback.Run(LightingStore.Load(), save: false);
@@ -72,7 +66,7 @@ internal static partial class Program
                     return 1;
                 }
 
-                Playback.Run(profile, save: true, confirmed);
+                Playback.Run(profile, save: true, () => confirmed.Set());
 
                 return 0;
             }

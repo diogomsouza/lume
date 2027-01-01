@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Scegli un profilo per ogni connettore</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Verifica delle ventole…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Verifica dei profili con la scheda…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>Impossibile ripristinare il profilo salvato. Verifica i controlli delle ventole disponibili in Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Velocità. CPU {0} rpm, case 1 {1} rpm, case 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Profili delle ventole</value></data>
     <data name="CpuShared" xml:space="preserve"><value>Le due ventole della CPU usano lo stesso profilo.</value></data>

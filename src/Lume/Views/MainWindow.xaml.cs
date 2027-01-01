@@ -40,11 +40,13 @@ public partial class MainWindow : Window
     private bool busy;
     private readonly MenuItem windowsLanguage = new();
     private readonly TemperatureMonitor temperatures;
+    private readonly Task<Exception?> lightingReady;
 
     internal event Action? LanguageChanged;
 
-    internal MainWindow(TemperatureMonitor temperatures)
+    internal MainWindow(TemperatureMonitor temperatures, Task<Exception?> lightingReady)
     {
+        this.lightingReady = lightingReady;
         this.InitializeComponent();
 
         foreach (var language in Localizer.Languages)
@@ -378,6 +380,7 @@ public partial class MainWindow : Window
 
         try
         {
+            await this.lightingReady;
             var (count, description, _, support) = await Task.Run(() => Playback.Inspect());
 
             if (this.setup.Individual && count != this.setup.Channels.Length)

@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Personalizado · Escolha um perfil para cada conector</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Verificando ventoinhas…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Confirmando perfis com a placa…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>Não foi possível restaurar o perfil salvo. Confira os controles de ventoinhas disponíveis no Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Rotações. CPU {0} rpm, gabinete 1 {1} rpm, gabinete 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Perfis das ventoinhas</value></data>
     <data name="CpuShared" xml:space="preserve"><value>As duas ventoinhas da CPU usam o mesmo perfil.</value></data>

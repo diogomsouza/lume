@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Personalizado · Elige un perfil para cada conector</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Comprobando ventiladores…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Verificando perfiles con la placa…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>No se pudo restaurar el perfil guardado. Revisa los controles de ventiladores disponibles en Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Velocidades. CPU {0} rpm, caja 1 {1} rpm, caja 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Perfiles de ventilación</value></data>
     <data name="CpuShared" xml:space="preserve"><value>Ambos ventiladores de la CPU usan el mismo perfil.</value></data>

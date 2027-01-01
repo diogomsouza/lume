@@ -1,11 +1,14 @@
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Lume.Lighting;
 using Lume.ServiceClient;
 using Lume.Shared;
+using Lume.Storage;
 using static Lume.Localization.Localizer;
 
 namespace Lume.Views;
@@ -16,10 +19,18 @@ public partial class MainWindow
     private readonly DispatcherTimer heartbeat = new();
     private FanStatus fanStatus = new(FanState.Offline);
     private FanPlan? customFans;
+    private FanSettings? startupFans;
+    private int startupRetries;
     private Task? poll;
     private bool applyingFans;
 
     internal event Action<string>? FanWarning;
+
+    internal void RestoreFans(FanSettings saved)
+    {
+        this.startupFans = saved;
+        this.PollFans();
+    }
 
     private void RefreshVentilation(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -36,7 +47,7 @@ public partial class MainWindow
         {
             this.FanPopup.IsOpen = false;
 
-            if (!this.fanStatus.Plan.Active && !this.applyingFans && this.poll == null)
+            if (!this.fanStatus.Plan.Active && this.startupFans == null && !this.applyingFans && this.poll == null)
             {
                 this.DisconnectFans();
             }
@@ -45,6 +56,7 @@ public partial class MainWindow
 
     internal void DisconnectFans()
     {
+        this.startupFans = null;
         this.heartbeat.Stop();
         this.fans.Dispose();
 
@@ -83,6 +95,22 @@ public partial class MainWindow
     private async Task UpdateFans(FanPlan? plan)
     {
         var status = await this.fans.Exchange(plan);
+        bool restoreFailed = false;
+
+        // Retry only the startup query while the service is coming online.
+        // Consume the preference before sending a command so reconnects never replay it.
+        if (this.startupFans is { } saved && (status.State != FanState.Offline || this.startupRetries++ >= 2))
+        {
+            this.startupFans = null;
+
+            if (status.CanControl && status.Channels == saved.Channels && !status.Plan.Active)
+            {
+                status = await this.fans.Exchange(saved.Plan);
+            }
+
+            restoreFailed = !status.CanControl || status.Channels != saved.Channels || status.Plan != saved.Plan;
+        }
+
         bool lostControl = this.fanStatus.Plan.Active && !status.CanControl;
         bool changed = this.fanStatus.State != status.State || this.fanStatus.Channels != status.Channels;
         this.fanStatus = status;
@@ -127,14 +155,19 @@ public partial class MainWindow
             this.FanNotice.Visibility = Visibility.Collapsed;
             System.Windows.Automation.AutomationProperties.SetName(this.FanReadings,
                 T(status.Generic ? "NumberedSpeeds" : "SpeedSummary", speeds.CpuRpm, speeds.Case1Rpm, speeds.Case2Rpm));
+
+            if (restoreFailed)
+            {
+                this.FanWarning?.Invoke(T("FanRestoreSkipped"));
+            }
         }
         else
         {
-            this.ShowFanError(status.State, lostControl);
+            this.ShowFanError(status.State, lostControl || restoreFailed);
         }
 
         // A new window open will retry hardware detection on unsupported boards.
-        if ((this.IsVisible && status.State != FanState.Unsupported) || status.Plan.Active)
+        if ((this.IsVisible && status.State != FanState.Unsupported) || status.Plan.Active || this.startupFans != null)
         {
             this.heartbeat.Interval = TimeSpan.FromSeconds(status.HasReadings ? 1 : 5);
             this.heartbeat.Start();
@@ -263,11 +296,27 @@ public partial class MainWindow
 
             this.FanButtons.IsEnabled = false;
             this.ShowFanMessage("ConfirmingFans");
-            await this.UpdateFans(requested.Only(channels));
+            requested = requested.Only(channels);
+            await this.UpdateFans(requested);
 
-            if (button == this.CustomFan && this.fanStatus.CanControl)
+            if (!this.fanStatus.CanControl || this.fanStatus.Channels != channels || this.fanStatus.Plan != requested)
+            {
+                return;
+            }
+
+            if (button == this.CustomFan)
             {
                 this.customFans = requested;
+            }
+
+            try
+            {
+                FanSettings.Save(Playback.Board, this.fanStatus);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Program.Log(error.Message);
+                this.FanWarning?.Invoke(T("SavePreferenceError"));
             }
         }
         finally

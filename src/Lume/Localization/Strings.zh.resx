@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>为每个接口选择配置</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>正在检查风扇…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>正在与主板确认风扇配置…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>无法恢复已保存的风扇配置。请在 Lume 中检查可用的风扇控制选项。</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>风扇转速。CPU {0} rpm，机箱 1 {1} rpm，机箱 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>自定义风扇配置</value></data>
     <data name="CpuShared" xml:space="preserve"><value>两个 CPU 风扇共用同一配置。</value></data>

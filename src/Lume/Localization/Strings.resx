@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Custom · Choose a profile for each header</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Checking fans…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Confirming fan profiles with the board…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>The saved fan profile could not be restored. Check the available fan controls in Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Fan speeds. CPU {0} rpm, case 1 {1} rpm, case 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Custom fan profiles</value></data>
     <data name="CpuShared" xml:space="preserve"><value>Both CPU fans share the same profile.</value></data>

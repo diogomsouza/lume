@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Choisir un profil pour chaque connecteur</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Vérification des ventilateurs…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Vérification des profils de ventilation…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>Impossible de restaurer le profil enregistré. Vérifiez les commandes de ventilation disponibles dans Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Vitesses. CPU {0} tr/min, boîtier 1 {1} tr/min, boîtier 2 {2} tr/min</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Profils de ventilation</value></data>
     <data name="CpuShared" xml:space="preserve"><value>Les deux ventilateurs du processeur utilisent le même profil.</value></data>

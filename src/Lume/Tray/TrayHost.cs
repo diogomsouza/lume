@@ -37,8 +37,18 @@ internal static class TrayHost
             return 0;
         }
 
+        var savedFans = FanSettings.Load(Playback.Board);
+
+        // Startup is registered system-wide, while both profiles belong to this user.
+        if (!interactive && savedFans == null && !LightingStore.HasProfile)
+        {
+            return 0;
+        }
+
+        Directory.CreateDirectory(AppPaths.DataFolder);
         Forms.WindowsFormsSynchronizationContext.AutoInstall = false;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var lightingReady = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         Localizer.Select(settings.Language);
 
@@ -72,16 +82,11 @@ internal static class TrayHost
         temperatures.Updated += UpdateIcon;
         menu.TemperatureItem.CheckedChanged += (_, _) => SavePreferences();
 
-        void Open()
+        MainWindow GetWindow()
         {
-            if (app.Dispatcher.HasShutdownStarted)
-            {
-                return;
-            }
-
             if (window == null)
             {
-                window = new MainWindow(temperatures);
+                window = new MainWindow(temperatures, lightingReady.Task);
                 window.FanWarning += message => tray.ShowBalloonTip(5000, "Lume · " + T("Fans"), message, Forms.ToolTipIcon.Warning);
                 window.LanguageChanged += () =>
                 {
@@ -90,17 +95,29 @@ internal static class TrayHost
                 };
             }
 
-            if (!window.IsVisible)
+            return window;
+        }
+
+        void Open()
+        {
+            if (app.Dispatcher.HasShutdownStarted)
             {
-                window.Show();
+                return;
             }
 
-            if (window.WindowState == WindowState.Minimized)
+            var main = GetWindow();
+
+            if (!main.IsVisible)
             {
-                window.WindowState = WindowState.Normal;
+                main.Show();
             }
 
-            window.Activate();
+            if (main.WindowState == WindowState.Minimized)
+            {
+                main.WindowState = WindowState.Normal;
+            }
+
+            main.Activate();
         }
 
         menu.OpenItem.Click += (_, _) => Open();
@@ -145,6 +162,11 @@ internal static class TrayHost
             {
                 temperatures.Start();
 
+                if (savedFans != null)
+                {
+                    GetWindow().RestoreFans(savedFans);
+                }
+
                 if (interactive)
                 {
                     Open();
@@ -152,21 +174,23 @@ internal static class TrayHost
 
                 try
                 {
-                    var profile = LightingStore.Load();
-
-                    if (!interactive || (Playback.NeedsStream(profile) && !Playback.IsActive))
+                    if (LightingStore.HasProfile && !Playback.IsActive)
                     {
-                        await Task.Run(() => Playback.Run(profile, save: false));
+                        var profile = LightingStore.Load();
+
+                        // An animation keeps running after the first confirmed frame.
+                        await Task.Run(() => Playback.Run(profile, save: false, () => lightingReady.TrySetResult(null)));
                     }
-                }
-                catch (FileNotFoundException)
-                {
-                    // There is no profile to restore on first use.
                 }
                 catch (Exception error)
                 {
+                    lightingReady.TrySetResult(error);
                     Program.Log(error.Message);
                     tray.ShowBalloonTip(5000, "Lume", error.Message, Forms.ToolTipIcon.Warning);
+                }
+                finally
+                {
+                    lightingReady.TrySetResult(null);
                 }
             };
 

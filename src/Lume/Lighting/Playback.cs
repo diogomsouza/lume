@@ -205,7 +205,7 @@ internal static class Playback
         throw LightingError.Timeout("AnimationTimeout");
     }
 
-    public static void Run(LightingSetup profile, bool save, EventWaitHandle? confirmed = null, Measurement? measurement = null)
+    public static void Run(LightingSetup profile, bool save, Action? confirmed = null, Measurement? measurement = null)
     {
         using var gate = new Mutex(false, controller);
 
@@ -275,7 +275,7 @@ internal static class Playback
                         started = true;
                         ready.Set();
 
-                        confirmed?.Set();
+                        confirmed?.Invoke();
                         Program.Log("Lighting animation active.");
                     }, measurement);
 

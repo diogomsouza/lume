@@ -90,6 +90,7 @@
     <data name="CustomTip" xml:space="preserve"><value>Eigenes Profil für jeden Anschluss wählen</value></data>
     <data name="CheckingFans" xml:space="preserve"><value>Lüfter werden geprüft…</value></data>
     <data name="ConfirmingFans" xml:space="preserve"><value>Lüfterprofile werden geprüft…</value></data>
+  <data name="FanRestoreSkipped" xml:space="preserve"><value>Das gespeicherte Lüfterprofil konnte nicht wiederhergestellt werden. Prüfen Sie die verfügbaren Lüftersteuerungen in Lume.</value></data>
     <data name="SpeedSummary" xml:space="preserve"><value>Drehzahlen. CPU {0} rpm, Gehäuse 1 {1} rpm, Gehäuse 2 {2} rpm</value></data>
     <data name="FanProfiles" xml:space="preserve"><value>Eigene Lüfterprofile</value></data>
     <data name="CpuShared" xml:space="preserve"><value>Beide CPU-Lüfter verwenden dasselbe Profil.</value></data>

@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>Outro controlador de ventoinhas está ativo</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>Um serviço da placa-mãe está ativo. Reinicie sem ele antes de usar os perfis de ventoinha.</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>Apenas a ventoinha da CPU e as duas primeiras do gabinete.</value></data>
+    <data name="Complete" xml:space="preserve"><value>Completo</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>Os perfis controlam a ventoinha da CPU e os dois canais do gabinete.</value></data>
+    <data name="Partial" xml:space="preserve"><value>Parcial</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>Os perfis afetam apenas os canais confirmados. As outras ventoinhas mantêm a configuração atual.</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>Este controlador permite apenas Fixo, Respiração e Piscar.</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>Cada conector exibe uma cor por vez. Na Tempestade, todos os LEDs do conector piscam juntos.</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>Ventoinha 1 {0} rpm, ventoinha 2 {1} rpm, ventoinha 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>Compatibilidade</value></data>
 </root>

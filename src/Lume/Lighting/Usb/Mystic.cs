@@ -7,32 +7,59 @@ namespace Lume.Lighting.Usb;
 // Other generations reuse the same vendor ID with incompatible packet formats.
 internal sealed class Mystic : UsbLighting
 {
-    internal const int ZoneProduct = 0x7C37;
+    internal static bool ZoneBased(int id) => id is 0x7C37 or 0x7C84;
+
     private readonly byte[] settings;
     private readonly bool zones;
     private readonly byte[] packet = new byte[725];
 
-    private Mystic(ILightingPort port, int id, byte[] settings)
-        : base(port, 2, $"MSI Mystic Light · 1462:{id:X4}\n" +
-            (id == ZoneProduct ? "JRAINBOW1 / JRAINBOW2" : "ARGB 1 / ARGB 2 · 200 / 240 LED"), id == ZoneProduct)
+    private Mystic(ILightingPort port, int id, byte[] settings, int count)
+        : base(port, count, $"MSI Mystic Light · 1462:{id:X4}\n" +
+            (ZoneBased(id) ? "JRAINBOW1 / JRAINBOW2" : count == 1 ? "ARGB 1 · 200 LED" : "ARGB 1 / ARGB 2 · 200 / 240 LED"), ZoneBased(id))
     {
         this.settings = settings;
-        this.zones = id == ZoneProduct;
+        this.zones = ZoneBased(id);
+        this.Support = this.zones ? LightingSupport.ZoneColor : LightingSupport.Full;
     }
 
-    internal static int? ProductId(string model) => model switch
+    // The 185-byte report has two slots even on single-header controllers.
+    // Require a known USB layout. Exclude other generations, shared PIDs,
+    // firmware-dependent variants and layouts with a third Corsair-style port.
+    private static int Headers(int id) => id switch
     {
-        "MPG X570 GAMING PLUS (MS-7C37)" => ZoneProduct,
-        "MAG B550 TOMAHAWK (MS-7C91)" => 0x7C91,
-        "PRO Z690-A WIFI DDR4 (MS-7D25)" => 0x7D25,
-        "PRO B660M-A WIFI DDR4 (MS-7D43)" => 0x7D43,
-        "MAG B650 TOMAHAWK WIFI (MS-7D75)" => 0x7D75,
-        "MAG B760 TOMAHAWK WIFI (MS-7D96)" => 0x7D96,
-        _ => null
+        0x7C67 or 0x7C82 or 0x7C92 or 0x7C98 or 0x7D14 or 0x7D18 or 0x7D19 or
+        0x7D20 or 0x7D29 or 0x7D33 or 0x7D36 or 0x7D40 or 0x7D73 or 0x7E03 => 1,
+        0x7C37 or 0x7C84 or 0x7C79 or 0x7C80 or 0x7C81 or 0x7C87 or 0x7C91 or 0x7C94 or 0x7C95 or
+        0x7D08 or 0x7D09 or 0x7D15 or 0x7D17 or 0x7D25 or 0x7D37 or 0x7D41 or 0x7D42 or 0x7D43 or
+        0x7D46 or 0x7D53 or 0x7D54 or 0x7D59 or 0x7D67 or 0x7D75 or 0x7D76 or 0x7D77 or 0x7D78 or
+        0x7D90 or 0x7D96 or 0x7D97 or 0x7D98 or 0x7D99 or 0x7E01 or 0x7E06 or 0x7E30 => 2,
+        _ => 0
     };
+
+    internal static bool Matches(string product, int id)
+    {
+        if (Headers(id) == 0)
+        {
+            return false;
+        }
+
+        // When the board exposes its hardware code, it must agree with USB.
+        int offset = product.LastIndexOf("MS-", StringComparison.Ordinal);
+
+        return offset < 0 || (product.Length >= offset + 7 &&
+            product.AsSpan(offset + 3, 4).SequenceEqual(id.ToString("X4")) &&
+            (product.Length == offset + 7 || !char.IsAsciiLetterOrDigit(product[offset + 7])));
+    }
 
     internal static Mystic Detect(ILightingPort port, int id)
     {
+        int count = Headers(id);
+
+        if (count == 0)
+        {
+            throw LightingError.Unsupported("UsbLayout");
+        }
+
         var settings = new byte[185];
         settings[0] = 0x52;
         port.GetFeature(settings);
@@ -55,16 +82,16 @@ internal sealed class Mystic : UsbLighting
             throw LightingError.Unsupported("UsbLayout");
         }
 
-        return new Mystic(port, id, settings);
+        return new Mystic(port, id, settings, count);
     }
 
     protected override void Begin(LightingSetup setup)
     {
-        // Retain the other zones. Only unlink the two ARGB ports from onboard sync.
-        this.settings[82] &= 0xF9;
+        // Retain the other zones. Only unlink identified ARGB ports from onboard sync.
+        this.settings[82] &= this.Count == 1 ? (byte)0xFD : (byte)0xF9;
         this.settings[184] = 0; // Volatile update, no flash commit.
 
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < this.Count; i++)
         {
             int offset = 31 + 11 * i;
             this.settings[offset] = this.zones ? (byte)1 : (byte)0x25;
@@ -87,7 +114,7 @@ internal sealed class Mystic : UsbLighting
     {
         if (this.zones)
         {
-            for (int channel = 0; channel < 2; channel++)
+            for (int channel = 0; channel < this.Count; channel++)
             {
                 int color = this.Color(channel, 0);
                 int offset = 32 + channel * 11;
@@ -107,7 +134,7 @@ internal sealed class Mystic : UsbLighting
         this.packet[1] = 0x25;
         this.packet[2] = 4;
 
-        for (int channel = 0; channel < 2; channel++)
+        for (int channel = 0; channel < this.Count; channel++)
         {
             if ((changes & (1 << channel)) == 0)
             {

@@ -32,7 +32,10 @@
                                     <TextBlock Text="{Binding Header}" Foreground="#A6ADC2" FontSize="12"/>
                                 </StackPanel>
                             </StackPanel>
-                            <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" Width="272" Height="37">
+                            <TextBlock Text="{DynamicResource Lang.Monitoring}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="#A6ADC2" Visibility="{Binding ReadOnly}"/>
+                            <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" Width="272" Height="37"
+                                    Visibility="{Binding Choices}">
                                 <UniformGrid Rows="1" AutomationProperties.Name="{Binding Header}">
                                     <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource Lang.Normal}" IsChecked="{Binding Normal}"/>
                                     <RadioButton Style="{StaticResource Segment}" Content="{DynamicResource Lang.Turbo}" IsChecked="{Binding Turbo}"/>

@@ -6,23 +6,27 @@ Control ARGB lighting, adjust fan speeds, and monitor CPU, memory, and drive tem
 
 [All releases](https://github.com/diogomsouza/lume/releases) · [Installer SHA-256](https://github.com/diogomsouza/lume/releases/latest/download/Lume-Setup-x64.exe.sha256) · [Compatibility](#compatibility) · [Installation](#installation-and-updates) · [User guide](#using-lume) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
-> **Check the release tag before downloading.** ASRock, Gigabyte, and MSI support starts with **v2.0.0**. The download button always points to the latest published release.
+> **Check the release tag before downloading.** ASRock, Gigabyte, and MSI support starts with **v2.0.0**. Automatic controller detection across these brands starts with **v2.1.0**. The download button always points to the latest published release.
 
 ## Compatibility
 
-Lume checks ARGB lighting and fan control independently. A board can support either feature or both. Find your manufacturer below, then expand its model list to check your exact board and controller.
+Lume checks lighting and fan control independently using the detected controllers and their channels. An unlisted motherboard can qualify. Hover over the motherboard name to see the result after hardware detection.
+
+- **Full control** enables all lighting effects on the confirmed ARGB outputs and all three fan groups supported by Lume.
+- **Partial** enables only confirmed functions. For example, Lume may allow two case fans to change speed while leaving the CPU fan under BIOS control. Lighting can also work independently of fan control.
+- **Monitoring only** displays available sensor readings without changing lighting or PWM settings. Missing drivers, conflicting services and failed checks have their own status messages.
 
 | Manufacturer | ARGB lighting | Fan profiles | Validation |
 | --- | --- | --- | --- |
-| ASRock | Polychrome USB on 7 models | 4 models | Simulation only |
-| ASUS | Detected by Aura USB controller and firmware | 6 models | Hardware test on TUF GAMING B860M-PLUS WIFI only |
-| Gigabyte | RGB Fusion IT5702 on 10 models | 10 models | Simulation only |
-| MSI | Mystic Light on 6 models | 4 models | Simulation only |
+| ASRock | Polychrome USB `26CE:01A2` | NCT6799D, NCT6796D, NCT6796D-R, NCT6796D-S | Simulation only |
+| ASUS | Aura USB with a recognized firmware layout | NCT6701D, NCT6798D, NCT6799D | Hardware test on TUF GAMING B860M-PLUS WIFI only |
+| Gigabyte | RGB Fusion IT5702 `048D:5702` | IT8689E | Simulation only |
+| MSI | Mystic Light `1462` with a recognized 185-byte layout | NCT6797D | Simulation only |
 
-A **—** in a model table means Lume does not control that feature. A chip name in the fan column identifies the required controller. Board revisions and firmware can change the hardware layout, so Lume checks the live configuration even on listed models.
+The tables below show examples. A **—** means the feature has not been demonstrated on that model. A chip match alone cannot confirm the wiring. Lume checks the live configuration on each board and retains stricter checks for known layouts.
 
 <details>
-<summary>ASRock · 7 models</summary>
+<summary>ASRock · examples</summary>
 
 | Motherboard | ARGB lighting | Fan controller |
 | --- | --- | --- |
@@ -34,12 +38,12 @@ A **—** in a model table means Lume does not control that feature. A chip name
 | B650M Pro RS | Polychrome USB | — |
 | B650M Pro RS WiFi | Polychrome USB | — |
 
-Lume requires [Polychrome USB](https://github.com/CalcProgrammer1/OpenRGB/blob/a162efbd79b7cf56871ff06a8508844921ed0bf5/Controllers/ASRockPolychromeUSBController/ASRockPolychromeUSBController.cpp) on `26CE:01A2`. Lume uses two or three detected ADDR_LED channels. Pixel animation packets also include integrated zones. To preserve those zones, animation requires them to be static or off and the controller's red/green swap to be disabled on active zones. Lume leaves the stored calibration and LED counts unchanged.
+Lume requires [Polychrome USB](https://github.com/CalcProgrammer1/OpenRGB/blob/a162efbd79b7cf56871ff06a8508844921ed0bf5/Controllers/ASRockPolychromeUSBController/ASRockPolychromeUSBController.cpp) on `26CE:01A2`. Lume detects one or two standard ADDR_LED channels. It enables the third only on known layouts because the same address can control audio lighting. Pixel animation packets also include integrated zones. To preserve those zones, animation requires them to be static or off and the controller's red/green swap to be disabled on active zones. If Lume cannot safely build a pixel frame, only Static, Breathing and Blink remain available. Lume leaves the stored calibration and LED counts unchanged.
 
 </details>
 
 <details>
-<summary>ASUS · 6 models with fan profiles</summary>
+<summary>ASUS · layouts with additional checks</summary>
 
 | Motherboard | ARGB lighting | Fan controller | CPU_OPT sensor |
 | --- | --- | --- | --- |
@@ -50,23 +54,23 @@ Lume requires [Polychrome USB](https://github.com/CalcProgrammer1/OpenRGB/blob/a
 | [ROG MAXIMUS Z790 DARK HERO](https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/ROG_MAXIMUS_Z790_DARK_HERO/E22500_ROG_MAXIMUS_Z790_DARK_HERO_EM_WEB.pdf#page=25) | Aura USB¹ | NCT6798D | Embedded controller |
 | [ROG STRIX Z790-E GAMING WIFI II](https://dlcdnets.asus.com/pub/ASUS/mb/LGA1700/ROG_STRIX_Z790-E_GAMING_WIFI_II/E22929_ROG_STRIX_Z790-E_GAMING_WIFI_II_EM_V3_WEB.pdf#page=24) | Aura USB¹ | NCT6798D | Embedded controller |
 
-¹ **Aura USB lighting** depends on the controller and firmware. Other ASUS boards can also qualify for lighting. The six-model limit applies to fan profiles.
+¹ **Aura USB lighting** depends on the controller and firmware. Other ASUS boards can qualify for lighting and fan control independently.
 
 - **Validation** — The TUF GAMING B860M-PLUS WIFI was tested in simulation and on hardware with controller `0B05:19AF`, firmware `AULA3-AR32-0309`, and three outputs supporting up to 120 LEDs each. The other five models were tested only in simulation.
 - **Conditional support** — Lume checks for ASUS motherboard IDs `0B05:18F3`, `1939`, `19AF`, `1AA6`, and `1BED` [listed by OpenRGB](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Controllers/AsusAuraUSBController/AsusAuraUSBController/AsusAuraUSBControllerDetect.cpp). The controller must also pass the protocol and channel checks.
 - **Protocol** — The device must expose a single compatible HID interface with 65-byte `EC` input and output reports. For `19AF`, the HID usage must be `FF72:00A1`. Supported firmware identifiers follow the format `AULA3-AR32-NNNN`, `AULA3-AR36-NNNN`, or `AULA3-6K75-NNNN`, with four revision digits.
 - **Channels** — Lume requires one to three ARGB headers with a confirmed capacity of 1 to 120 LEDs per output. It distinguishes [fixed and addressable channels](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Controllers/AsusAuraUSBController/AsusAuraUSBController/AsusAuraMainboardController.cpp) and maps effect channels separately from direct animation indices. The map must identify each output exactly once. Any fixed channels must precede the ARGB channels, and the mode reading must correspond to an ARGB channel. An ambiguous map blocks lighting commands.
 
-**Q-Fan control** requires valid readings from the CPU, `CPU_FAN`, `CPU_OPT`, `CHA_FAN1`, and `CHA_FAN2`. Lume checks the [board-specific map](src/Lume.Fans/Ventilation/FanMap.cs) against the [Super I/O channels](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/SuperIOHardware.cs#L4097) and, where applicable, the [embedded controller](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/EC/EmbeddedController.cs#L193).
+On these six layouts, **Q-Fan control** requires valid readings from the CPU, `CPU_FAN`, `CPU_OPT`, `CHA_FAN1`, and `CHA_FAN2`. Lume checks the [board-specific map](src/Lume.Fans/Ventilation/FanMap.cs) against the [Super I/O channels](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/SuperIOHardware.cs#L4097) and, where applicable, the [embedded controller](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/EC/EmbeddedController.cs#L193). On other ASUS layouts, Lume leaves CPU speed under BIOS control if the CPU_OPT reading is missing or a separate CPU_OPT output is present. Confirmed case fans can still qualify.
 
-The three [PWM banks](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs#L83) must start in automatic mode (`0x40`) with the expected temperature source (`0x1C`). A different Q-Fan configuration can prevent control even on a listed board. Pumps and additional headers remain untouched.
+The selected [PWM banks](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs#L83) must start in automatic mode (`0x40`) with the expected temperature source (`0x1C`). A different Q-Fan configuration can prevent control even on a listed board. Pumps and additional headers remain untouched.
 
 If `AsusFanControlService` is running, Lume disables its fan controls and leaves the ASUS service unchanged. Keep Q-Fan enabled in the BIOS and restart without that service. Stopping it after sign-in can leave the temperature source changed.
 
 </details>
 
 <details>
-<summary>Gigabyte · 10 models</summary>
+<summary>Gigabyte · examples</summary>
 
 | Motherboard | ARGB lighting | Fan controller |
 | --- | --- | --- |
@@ -86,7 +90,7 @@ Lume uses the [IT5702 protocol](https://github.com/CalcProgrammer1/OpenRGB/blob/
 </details>
 
 <details>
-<summary>MSI · 9 models</summary>
+<summary>MSI · examples</summary>
 
 | Motherboard | ARGB lighting | Fan controller |
 | --- | --- | --- |
@@ -100,26 +104,26 @@ Lume uses the [IT5702 protocol](https://github.com/CalcProgrammer1/OpenRGB/blob/
 | B450-A PRO (MS-7B86) | — | NCT6797D |
 | MPG Z390 GAMING EDGE AC (MS-7B17) | — | NCT6797D |
 
-Mystic Light requires USB vendor `1462`, the board-specific product ID and the [185-byte settings report](https://github.com/CalcProgrammer1/OpenRGB/blob/a162efbd79b7cf56871ff06a8508844921ed0bf5/Controllers/MSIMotherboardController/MSIMotherboard185Controller/MSIMotherboard185Controller.cpp). Per-LED boards also require a 725-byte pixel report. On [MPG X570 GAMING PLUS](https://download.msi.com/archive/mnu_exe/mb/MPGX570GAMINGPLUS.pdf#page=40), JRAINBOW1 and JRAINBOW2 work independently. Rainbow cycles through the palette and Storm flashes the entire channel. Updates leave the flash-save flag clear.
+Mystic Light requires USB vendor `1462`, a [recognized one- or two-header USB layout](src/Lume/Lighting/Usb/Mystic.cs) and two consistent reads of the [185-byte settings report](https://github.com/CalcProgrammer1/OpenRGB/blob/a162efbd79b7cf56871ff06a8508844921ed0bf5/Controllers/MSIMotherboardController/MSIMotherboard185Controller/MSIMotherboard185Controller.cpp). When available, the `MS-xxxx` motherboard code must match the USB product ID. Per-LED boards also require a 725-byte pixel report. On [MPG X570 GAMING PLUS](https://download.msi.com/archive/mnu_exe/mb/MPGX570GAMINGPLUS.pdf#page=40), JRAINBOW1 and JRAINBOW2 work independently. Rainbow cycles through the palette and Storm flashes the entire channel. Updates leave the flash-save flag clear.
 
 </details>
 
 ### Hardware detection
 
-The title bar shows the motherboard model reported by Windows. Hover over the name for the detected USB controller and outputs. A channel capacity describes the controller or packet layout. It does not count the fans or LEDs connected to the header.
+The title bar shows the motherboard model reported by Windows. Hover over the name for the compatibility level, detected USB controller and outputs. A channel capacity describes the controller or packet layout. It does not count the fans or LEDs connected to the header.
 
 - **Lighting** requires a single compatible USB HID interface. Lume does not control SMBus lighting, 12 V RGB, onboard lighting, RAM lighting, or GPU lighting.
-- **Fan profiles** require the correct chip, matching fan and PWM channels, automatic BIOS control, and fresh readings from the CPU and fans. Keep pumps on their dedicated headers. No specific BIOS version is required. The same checks must pass after a firmware update.
-- **Monitoring only** means Lume can show fan speeds but cannot verify all the controls. Zero means the fan reported 0 rpm. A dash means the reading is unavailable.
+- **Fan profiles** require a supported chip, a verified link between each fan sensor and its PWM output, automatic BIOS control, and fresh readings from the CPU and fans. Keep pumps on their dedicated headers. No specific BIOS version is required. The same checks must pass after a firmware update.
+- **Monitoring only** beside fan speed means no fan profile is available. If no physical labels are confirmed, Lume can display up to three numbered RPM readings. `FAN1` through `FAN3` indicate display order only. Zero means the fan reported 0 rpm. A dash means the reading is unavailable.
 
 <details>
 <summary>How Lume verifies the hardware</summary>
 
-Lume sends USB HID reports directly. On ASRock, Gigabyte, and MSI, it checks the exact model and controller response before sending colors. A successful transfer confirms that the commands were sent. Only ASUS Aura provides per-output color verification for **Static**, **Breathing**, and **Blink**. The linked OpenRGB implementations are protocol references. Lume runs independently of OpenRGB, its SDK, and its server.
+Lume sends USB HID reports directly. On ASRock, Gigabyte, and MSI, it verifies the motherboard manufacturer, USB identifier, HID reports and controller replies before sending colors. A successful transfer confirms that the commands were sent. Only ASUS Aura provides per-output color verification for **Static**, **Breathing**, and **Blink**. The linked OpenRGB implementations are protocol references. Lume runs independently of OpenRGB, its SDK, and its server.
 
-The fan service compares the [chip and sensor map](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/SuperIOHardware.cs) with the detected sensors and PWM outputs. On ASRock, Gigabyte, and MSI, it controls only the main CPU fan and the first two SYS_FAN or CHA_FAN outputs. ASUS also requires a CPU_OPT reading. The [ITE](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/IT87XX.cs) and [Nuvoton](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs) controllers use LibreHardwareMonitor and PawnIO. Lume does not write PWM values to other controller families such as NCT6687D.
+The fan service compares the [chip and sensor map](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/SuperIOHardware.cs) with the detected sensors and PWM outputs. On ASRock, Gigabyte, and MSI, it controls only the main CPU fan and the first two SYS_FAN or CHA_FAN outputs. On ASUS, control of the CPU fan also requires a CPU_OPT reading. The [ITE](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/IT87XX.cs) and [Nuvoton](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/3d331e3370efb858411f19511373eff65a218701/LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs) controllers use LibreHardwareMonitor and PawnIO. Lume does not write PWM values to other controller families such as NCT6687D.
 
-Before enabling manual control, the [fan service](src/Lume.Fans/Ventilation/IFanDevice.cs) checks that the CPU sensor reports 5–110 °C and that each required fan reports 180–5,000 rpm. Generic labels such as `Fan #1` alone cannot identify an unmapped header.
+Before enabling manual control, the [fan service](src/Lume.Fans/Ventilation/IFanDevice.cs) checks that the CPU sensor reports 5–110 °C and that each required fan reports 180–5,000 rpm. For automatically mapped channels, the sensor and control must have a unique matching name and physical index. Pump outputs are excluded. Generic labels such as `Fan #1` alone cannot identify an unmapped header.
 
 </details>
 
@@ -216,14 +220,14 @@ Lume animates **Color cycle**, **Rainbow** and **Storm** in one background proce
 
 ### Fan control
 
-Choose a profile below the fan preview. The speed bar shows the main CPU fan and the first two case fans (**CHA1** and **CHA2**, or **SYS1** and **SYS2**). Hover over the bar or click it to see header names and any available **CPU_OPT** reading.
+Choose a profile below the fan preview. The speed bar shows the main CPU fan and the first two case fans (**CHA1** and **CHA2**, or **SYS1** and **SYS2**). Hover over the bar or click it to see header names and any available **CPU_OPT** reading. In partial mode, Normal, Turbo and Full affect only the confirmed groups.
 
 | Profile | Behavior |
 | --- | --- |
 | **Normal** | Returns the controlled outputs to automatic BIOS control. |
 | **Turbo** | Sets PWM to 75% up to 45 °C, then adds one percentage point per degree of CPU temperature until it reaches 100% at 70 °C. Each update can reduce PWM by at most four percentage points. |
 | **Full** | Requests 100% PWM. Actual speed depends on the fan. |
-| **Custom** | Click the settings icon next to **Full** to choose a profile for each group. On supported ASUS boards, CPU_FAN and CPU_OPT share a signal. Both case outputs operate independently. |
+| **Custom** | Click the settings icon next to **Full** to choose a profile for each group. Unavailable groups are marked **Read only**. On supported ASUS boards, CPU_FAN and CPU_OPT share a signal. Both case outputs operate independently. |
 
 Lume keeps manual profiles active while it runs in the tray. Choose **Normal** to return control to the BIOS while keeping Lume open. **Exit** also requests automatic control. Lume does not reapply manual speeds at sign-in, after a lost connection, or after sleep.
 
@@ -234,7 +238,7 @@ Lume keeps manual profiles active while it runs in the tray. Choose **Normal** t
 
 - **Invalid sensor reading or control mode.** A session requires a fresh CPU temperature, valid readings from all required fans and a recognized automatic configuration. Lume checks each change against the controller. A failed reading or interference ends the session and triggers an attempt to restore automatic control.
 - **App or service failure.** The app sends a query about once per second. The supervisor ends the session after four seconds without a request. A separate process holds the original values and tries to restore them if it loses the supervisor or goes six seconds without a command. Windows is also configured to restart the service after a failure.
-- **Fan control process failure.** If the original settings are lost, the service uses a volatile mask to identify the affected channels. If the chip is accessible, free of conflicts, and still in the known manual mode, the service tries to set only those channels to 100% and blocks further changes. **Check the cooling system and restart the PC to restore BIOS control.** Simultaneous failures involving processes, the driver, Windows, or the motherboard can prevent recovery. Check the Windows **Application** log for events from `LumeFans`.
+- **Fan control process failure.** If the original settings are lost, the service uses a volatile record of the affected channels, chip and physical output indices. A changed map blocks recovery writes. Recovery records from older versions require an exact match to the original output indices. If the chip is accessible, free of conflicts, and still in the known manual mode, the service tries to set only those channels to 100% and blocks further changes. **Check the cooling system and restart the PC to restore BIOS control.** Simultaneous failures involving processes, the driver, Windows, or the motherboard can prevent recovery. Check the Windows **Application** log for events from `LumeFans`.
 
 </details>
 
@@ -268,7 +272,7 @@ Click the globe in the title bar to change the language of the app and the tray 
 | --- | --- |
 | Lighting does not change | Read the status message and close competing RGB apps. Hover over the motherboard name to check the detected outputs. |
 | Lighting does not return at sign-in | Check `%LOCALAPPDATA%\Lume\ultima-execucao.txt`. Confirm that you saved a profile and enabled automatic startup. |
-| Fan profiles are disabled | Check your model and required chip under [Compatibility](#compatibility). Verify the fan connections, BIOS automatic mode, and readings. Restart without competing fan utilities. |
+| Fan profiles are disabled | Check the detected chip and channel names under [Compatibility](#compatibility). Verify the fan connections, BIOS automatic mode, and readings. Restart without competing fan utilities. |
 | Fan service is unavailable | Use the installed copy in `%ProgramFiles%\Lume`. Check that `LumeFans` is running and PawnIO is available. The portable build supports lighting only. |
 | Temperature readings disappear | The monitor retries automatically. If readings remain unavailable, check the service and the Windows **Application** log for `LumeFans` events. |
 
@@ -328,11 +332,11 @@ Choose **Exit** from the tray menu, build the portable version, and run `.\scrip
 Pushing a stable tag in the format `vMAJOR.MINOR.PATCH` triggers the [release workflow](.github/workflows/release.yml). GitHub Actions uses the repository's automatic token. Only the release job has write access.
 
 1. Set `Version` in [src/Directory.Build.props](src/Directory.Build.props) and push the commit to GitHub.
-2. Create and push the matching tag on the release commit. For version 2.0.0, run the following commands.
+2. Create and push the matching tag on the release commit. For version 2.1.0, run the following commands.
 
    ```powershell
-   git tag -a v2.0.0 -m "Lume 2.0.0"
-   git push origin v2.0.0
+   git tag -a v2.1.0 -m "Lume 2.1.0"
+   git push origin v2.1.0
    ```
 
 3. Follow the run on the **Actions** tab. The workflow checks the tag, runs the tests, builds the installer on Windows, and verifies its version and SHA-256 checksum before creating the release. It uploads only the installer and the checksum file as release assets.

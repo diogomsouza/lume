@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>Andere Lüftersteuerung aktiv</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>Ein Mainboard-Dienst ist aktiv. Starten Sie den PC ohne diesen Dienst neu, bevor Sie Lüfterprofile verwenden.</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>Nur CPU-Lüfter und die ersten beiden Gehäuselüfter.</value></data>
+    <data name="Complete" xml:space="preserve"><value>Vollständig</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>Die Profile steuern den CPU-Lüfter und beide Gehäusekanäle.</value></data>
+    <data name="Partial" xml:space="preserve"><value>Teilweise</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>Profile gelten nur für bestätigte Kanäle. Andere Lüfter behalten ihre Einstellungen.</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>Nur statisches Licht, Atmen und Blinken sind verfügbar.</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>Jeder Anschluss zeigt jeweils eine Farbe. Bei Gewitter leuchten alle LEDs eines Anschlusses zusammen auf.</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>Lüfter 1 {0} rpm, Lüfter 2 {1} rpm, Lüfter 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>Kompatibilität</value></data>
 </root>

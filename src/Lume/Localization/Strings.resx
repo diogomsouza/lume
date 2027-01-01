@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>Another fan controller is running</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>A motherboard utility is active. Restart without it before using fan profiles.</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>CPU fan and first two case fans only.</value></data>
+    <data name="Complete" xml:space="preserve"><value>Full control</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>Profiles control the CPU fan and both case fan channels.</value></data>
+    <data name="Partial" xml:space="preserve"><value>Partial</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>Profiles apply only to verified channels. Other fans keep their current settings.</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>Only Static, Breathing and Blink are available on this controller.</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>Each header displays one color at a time. Storm flashes the whole header.</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>Fan 1 {0} rpm, fan 2 {1} rpm, fan 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>Compatibility</value></data>
 </root>

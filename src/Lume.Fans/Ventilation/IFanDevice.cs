@@ -3,15 +3,22 @@ using Lume.Shared;
 namespace Lume.Fans.Ventilation;
 
 internal readonly record struct FanReading(int[] Sources, int[] Modes, int[] Commands, int[] Rpm, int Temperature,
-    FanState State = FanState.Ready, FanBanks Banks = FanBanks.Asus)
+    FanState State = FanState.Ready, FanBanks Banks = FanBanks.Asus, int Channels = 7, bool Generic = false)
 {
-    public bool Valid => this.State == FanState.Ready && this.Sources.Length == 3 &&
-        this.Modes.Length == 3 && this.Commands.Length == 3 && this.Commands.All(c => c is >= 0 and <= 255) &&
-        this.Known(0) && this.Known(1) && this.Known(2);
+    public bool Includes(int channel) => (this.Channels & (1 << channel)) != 0;
+
+    public bool Valid => this.State == FanState.Ready && this.Channels is >= 1 and <= 7 &&
+        this.Sources.Length == 3 && this.Modes.Length == 3 && this.Commands.Length == 3 &&
+        this.ValidChannel(0) && this.ValidChannel(1) && this.ValidChannel(2);
+
+    private bool ValidChannel(int index) => !this.Includes(index) ||
+        (this.Commands[index] is >= 0 and <= 255 && this.Known(index));
 
     public bool Healthy => this.Temperature is >= 5 and <= 110 && this.Rpm.Length == 4 &&
-        this.Rpm[0] is >= 180 and <= 5000 && this.Rpm[2] is >= 180 and <= 5000 && this.Rpm[3] is >= 180 and <= 5000 &&
-        (this.Banks != FanBanks.Asus || this.Rpm[1] is >= 180 and <= 5000);
+        (!this.Includes(0) || (Running(this.Rpm[0]) && (this.Banks != FanBanks.Asus || Running(this.Rpm[1])))) &&
+        (!this.Includes(1) || Running(this.Rpm[2])) && (!this.Includes(2) || Running(this.Rpm[3]));
+
+    private static bool Running(int rpm) => rpm is >= 180 and <= 5000;
 
     private bool Known(int channel) => (this.Automatic(channel) || this.Manual(channel)) && this.Banks switch
     {

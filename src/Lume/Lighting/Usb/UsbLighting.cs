@@ -7,6 +7,9 @@ using Lume.Shared;
 
 namespace Lume.Lighting.Usb;
 
+// The zero value remains compatible with the original ASUS animation summary.
+internal enum LightingSupport : byte { Full, ZoneColor, BasicEffects }
+
 internal interface ILightingPort : IDisposable
 {
     void GetFeature(byte[] report);
@@ -45,12 +48,21 @@ internal abstract class UsbLighting(ILightingPort port, int count, string descri
 
     public string Description { get; } = description;
 
+    public LightingSupport Support { get; protected init; } = LightingSupport.Full;
+
     private PixelSource[] sources = [];
 
     public static UsbLighting Open(BoardInfo board)
     {
-        var (vendor, product) = DeviceId(board);
-        var matches = DeviceList.Local.GetHidDevices(vendor, product).Where(device => Compatible(board.Vendor, device)).Take(2).ToArray();
+        int vendor = board.Vendor switch
+        {
+            BoardVendor.Gigabyte => 0x048D,
+            BoardVendor.Msi => 0x1462,
+            BoardVendor.AsRock => 0x26CE,
+            _ => throw LightingError.Unsupported("UsbUnavailable", board.Model)
+        };
+
+        var matches = DeviceList.Local.GetHidDevices(vendor).Where(device => SupportedProduct(board, device.ProductID) && Compatible(board.Vendor, device)).Take(2).ToArray();
 
         if (matches.Length == 0)
         {
@@ -70,7 +82,7 @@ internal abstract class UsbLighting(ILightingPort port, int count, string descri
             stream.ReadTimeout = 600;
             stream.WriteTimeout = 600;
 
-            return Probe(board, new HidPort(stream));
+            return Probe(board, matches[0].ProductID, new HidPort(stream));
         }
         catch
         {
@@ -80,13 +92,13 @@ internal abstract class UsbLighting(ILightingPort port, int count, string descri
         }
     }
 
-    // A USB product ID alone does not determine the wiring of a motherboard.
-    internal static (int Vendor, int Product) DeviceId(BoardInfo board) => board.Vendor switch
+    // Filter by controller family before opening a handle or sending any query.
+    private static bool SupportedProduct(BoardInfo board, int product) => board.Vendor switch
     {
-        BoardVendor.Gigabyte when Fusion.Supports(board.Product) => (0x048D, 0x5702),
-        BoardVendor.Msi when Mystic.ProductId(board.Product) is int id => (0x1462, id),
-        BoardVendor.AsRock when Polychrome.Supports(board.Product) => (0x26CE, 0x01A2),
-        _ => throw LightingError.Unsupported("UsbUnavailable", board.Model)
+        BoardVendor.Gigabyte => product == 0x5702,
+        BoardVendor.Msi => Mystic.Matches(board.Product, product),
+        BoardVendor.AsRock => product == 0x01A2,
+        _ => false
     };
 
     private static bool Compatible(BoardVendor vendor, HidDevice device)
@@ -104,7 +116,7 @@ internal abstract class UsbLighting(ILightingPort port, int count, string descri
                 BoardVendor.Gigabyte => item.Usages.GetAllValues().Contains(0xFF8900CCu) &&
                     Has(ReportType.Feature, 0xCC, 64) && device.GetMaxFeatureReportLength() == 64,
                 BoardVendor.Msi => Has(ReportType.Feature, 0x52, 185) &&
-                    ((device.ProductID == Mystic.ZoneProduct && device.GetMaxFeatureReportLength() == 185) ||
+                    ((Mystic.ZoneBased(device.ProductID) && device.GetMaxFeatureReportLength() == 185) ||
                      (Has(ReportType.Feature, 0x53, 725) && device.GetMaxFeatureReportLength() == 725)),
                 BoardVendor.AsRock => Has(ReportType.Input, 0, 65) && Has(ReportType.Output, 0, 65) &&
                     device.GetMaxInputReportLength() == 65 && device.GetMaxOutputReportLength() == 65,
@@ -113,14 +125,17 @@ internal abstract class UsbLighting(ILightingPort port, int count, string descri
         });
     }
 
-    internal static UsbLighting Probe(BoardInfo board, ILightingPort port)
+    internal static UsbLighting Probe(BoardInfo board, int product, ILightingPort port)
     {
-        var id = DeviceId(board);
+        if (!SupportedProduct(board, product))
+        {
+            throw LightingError.Unsupported("UsbUnavailable", board.Model);
+        }
 
         return board.Vendor switch
         {
             BoardVendor.Gigabyte => Fusion.Detect(port, board.Product),
-            BoardVendor.Msi => Mystic.Detect(port, id.Product),
+            BoardVendor.Msi => Mystic.Detect(port, product),
             BoardVendor.AsRock => Polychrome.Detect(port, board.Product),
             _ => throw LightingError.Unsupported("UsbUnavailable", board.Model)
         };

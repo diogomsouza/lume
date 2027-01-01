@@ -6,12 +6,16 @@ using System.Windows.Shapes;
 using Lume.Controls;
 using Lume.Lighting;
 using Lume.Lighting.Profiles;
+using Lume.Lighting.Usb;
 using static Lume.Localization.Localizer;
 
 namespace Lume.Views;
 
 public partial class MainWindow
 {
+    private LightingSupport lightingSupport;
+    private string controllerDetails = "";
+
     private async void CheckController(object sender, RoutedEventArgs e)
     {
         this.SetStatus("CheckingLighting");
@@ -20,11 +24,11 @@ public partial class MainWindow
 
         try
         {
-            var (count, description, matches) = await Task.Run(() => Playback.Inspect(initial));
+            var (count, description, matches, support) = await Task.Run(() => Playback.Inspect(initial));
 
             if (!this.busy)
             {
-                this.ShowController(count, description);
+                this.ShowController(count, description, support);
             }
 
             if (this.setup == initial && !this.busy && this.ApplyButton.IsEnabled)
@@ -53,8 +57,28 @@ public partial class MainWindow
         this.SetStatus("ControllerError", true, this.HeaderInfo.ToolTip);
     }
 
-    private void ShowController(int count, string description)
+    private void ShowController(int count, string description, LightingSupport support)
     {
+        this.lightingSupport = support;
+        this.controllerDetails = description;
+
+        foreach (RadioButton button in this.Effects.Children)
+        {
+            bool enabled = support != LightingSupport.BasicEffects || (byte)button.Tag < 4;
+            button.IsEnabled = enabled;
+            button.Opacity = enabled ? 1 : 0.45;
+            ToolTipService.SetShowOnDisabled(button, !enabled);
+
+            if (enabled)
+            {
+                button.ClearValue(ToolTipProperty);
+            }
+            else
+            {
+                button.SetResourceReference(ToolTipProperty, "Lang.BasicEffectsTip");
+            }
+        }
+
         this.headerCount = count;
         this.selected = Math.Min(this.selected, count - 1);
 
@@ -67,14 +91,40 @@ public partial class MainWindow
         }
 
         this.RefreshTargets();
-
-        this.HeaderInfo.ToolTip = description;
         this.UpdateBoardTip();
     }
 
     private void UpdateBoardTip()
     {
-        this.Board.ToolTip = this.headerCount > 0 ? this.Board.Text + "\n" + this.HeaderInfo.ToolTip : this.Board.Text;
+        bool lighting = this.headerCount > 0;
+        string lightLevel = !lighting ? "Unconfirmed" : this.lightingSupport == LightingSupport.Full ? "Complete" : "Partial";
+        string level = lightLevel == "Complete" && this.fanStatus.State == Shared.FanState.Ready ? "Complete"
+            : lighting || this.fanStatus.CanControl ? "Partial" : "Monitoring";
+
+        string summary = this.Board.Text;
+
+        if (this.fanStatus.HasReadings || (lighting && this.fanStatus.State == Shared.FanState.Unsupported))
+        {
+            string fanLevel = this.fanStatus.HasReadings ? this.FanLevel : "Unsupported";
+            summary += $"\n{T("Compatibility")} · {T(level)}\nARGB · {T(lightLevel)}\n{T("Fans")} · {T(fanLevel)}";
+        }
+
+        if (!lighting)
+        {
+            this.Board.ToolTip = summary;
+
+            return;
+        }
+
+        string detail = this.lightingSupport switch
+        {
+            LightingSupport.BasicEffects => "\n" + T("BasicEffectsTip"),
+            LightingSupport.ZoneColor => "\n" + T("ZoneColorTip"),
+            _ => ""
+        };
+
+        this.HeaderInfo.ToolTip = this.controllerDetails + detail;
+        this.Board.ToolTip = summary + "\n" + this.HeaderInfo.ToolTip;
     }
 
     private void SelectTarget(object sender, RoutedEventArgs e)
@@ -160,6 +210,11 @@ public partial class MainWindow
         }
 
         this.HeaderInfo.Text = this.headerCount == 1 ? T("OneHeader") : T("Headers", this.headerCount);
+
+        if (this.lightingSupport != LightingSupport.Full)
+        {
+            this.HeaderInfo.Text += "  ·  " + T("Partial");
+        }
 
         if (!individual)
         {

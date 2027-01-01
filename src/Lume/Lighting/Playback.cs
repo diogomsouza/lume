@@ -79,7 +79,7 @@ internal static class Playback
 
     // Other readers also receive HID responses. During animation, the window
     // only reads the summary published by the process that owns the USB device.
-    public static (int Count, string Description, bool? Matches) Inspect(LightingSetup? profile = null)
+    public static (int Count, string Description, bool? Matches, LightingSupport Support) Inspect(LightingSetup? profile = null)
     {
         using var gate = new Mutex(false, controller);
 
@@ -93,8 +93,16 @@ internal static class Playback
                     using var reader = new BinaryReader(shared.CreateViewStream(0, 0, MemoryMappedFileAccess.Read));
                     int count = reader.ReadByte();
 
-                    return (count, reader.ReadString(), profile != null && NeedsStream(profile)
-                        && (!profile.Individual || profile.Channels.Length == count));
+                    string description = reader.ReadString();
+                    var support = (LightingSupport)reader.ReadByte();
+
+                    if (count is < 1 or > 3 || !Enum.IsDefined(support))
+                    {
+                        throw LightingError.Io("OtherVersion");
+                    }
+
+                    return (count, description, profile != null && NeedsStream(profile)
+                        && (!profile.Individual || profile.Channels.Length == count), support);
                 }
                 catch (FileNotFoundException)
                 {
@@ -110,13 +118,13 @@ internal static class Playback
                     {
                         using var controller = UsbLighting.Open(Board);
 
-                        return (controller.Count, controller.Description, null);
+                        return (controller.Count, controller.Description, null, controller.Support);
                     }
 
                     using var stream = AuraController.Open(out var layout);
                     bool matches = profile is { Streaming: false } && AuraController.Matches(stream, layout, profile);
 
-                    return (layout.Headers.Count, layout.Description, matches);
+                    return (layout.Headers.Count, layout.Description, matches, LightingSupport.Full);
                 }
                 finally
                 {
@@ -250,12 +258,13 @@ internal static class Playback
                         return;
                     }
 
-                    AnimationStream.Run(Board, profile, stop, (count, description) =>
+                    AnimationStream.Run(Board, profile, stop, (count, description, support) =>
                     {
                         using (var writer = new BinaryWriter(shared!.CreateViewStream()))
                         {
                             writer.Write((byte)count);
                             writer.Write(description);
+                            writer.Write((byte)support);
                         }
 
                         if (!started && save)

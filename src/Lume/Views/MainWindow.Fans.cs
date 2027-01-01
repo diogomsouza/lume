@@ -73,12 +73,26 @@ public partial class MainWindow
         }
     }
 
+    private string FanLevel => this.fanStatus.State switch
+    {
+        FanState.Ready => "Complete",
+        FanState.Partial => "Partial",
+        _ => "Monitoring"
+    };
+
     private async Task UpdateFans(FanPlan? plan)
     {
         var status = await this.fans.Exchange(plan);
-        bool lostControl = this.fanStatus.Plan.Active && status.State != FanState.Ready;
+        bool lostControl = this.fanStatus.Plan.Active && !status.CanControl;
+        bool changed = this.fanStatus.State != status.State || this.fanStatus.Channels != status.Channels;
         this.fanStatus = status;
-        bool ready = status.State == FanState.Ready;
+
+        if (changed)
+        {
+            this.UpdateBoardTip();
+        }
+
+        bool ready = status.CanControl;
         this.FanButtons.IsEnabled = ready;
         this.ShowFanSelection();
 
@@ -88,20 +102,31 @@ public partial class MainWindow
 
             var speeds = new
             {
-                CpuHeader = FanHeaders.Cpu,
-                OptionalVisibility = FanHeaders.SharedCpu || status.OptionalRpm >= 0 ? Visibility.Visible : Visibility.Collapsed,
-                CasePrefix = FanHeaders.Case,
+                CpuHeader = status.Generic ? "FAN 1" : FanHeaders.Cpu,
+                CpuLabel = status.Generic ? "FAN1" : "CPU",
+                Case1Header = status.Generic ? "FAN 2" : $"{FanHeaders.Case}_FAN1",
+                Case2Header = status.Generic ? "FAN 3" : $"{FanHeaders.Case}_FAN2",
+                Case1Label = status.Generic ? "FAN2" : FanHeaders.Case + "1",
+                Case2Label = status.Generic ? "FAN3" : FanHeaders.Case + "2",
+                OptionalVisibility = !status.Generic && (FanHeaders.SharedCpu || status.OptionalRpm >= 0) ? Visibility.Visible : Visibility.Collapsed,
                 CpuRpm = Speed(status.CpuRpm),
                 OptionalRpm = Speed(status.OptionalRpm),
                 Case1Rpm = Speed(status.Case1Rpm),
                 Case2Rpm = Speed(status.Case2Rpm)
             };
 
-            this.FanMonitoring.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+            string level = this.FanLevel;
+
+            this.FanMonitoring.SetResourceReference(TextBlock.TextProperty, "Lang." + level);
+            this.FanMonitoring.SetResourceReference(ToolTipProperty, "Lang." + level + "Tip");
+
+            this.FanMonitoring.Foreground = ready ? (Brush)this.Resources["Mint"] : (Brush)this.Resources["Muted"];
+            this.FanMonitoring.Visibility = Visibility.Visible;
             this.FanReadings.DataContext = speeds;
             this.FanReadings.Visibility = Visibility.Visible;
             this.FanNotice.Visibility = Visibility.Collapsed;
-            System.Windows.Automation.AutomationProperties.SetName(this.FanReadings, T("SpeedSummary", speeds.CpuRpm, speeds.Case1Rpm, speeds.Case2Rpm));
+            System.Windows.Automation.AutomationProperties.SetName(this.FanReadings,
+                T(status.Generic ? "NumberedSpeeds" : "SpeedSummary", speeds.CpuRpm, speeds.Case1Rpm, speeds.Case2Rpm));
         }
         else
         {
@@ -178,18 +203,17 @@ public partial class MainWindow
 
     private void ShowFanSelection()
     {
-        bool ready = this.fanStatus.State == FanState.Ready;
+        bool ready = this.fanStatus.CanControl;
+        int channels = this.fanStatus.Channels;
         var current = this.fanStatus.Plan;
+        bool turbo = current == FanPlan.All(FanMode.Turbo).Only(channels);
+        bool full = current == FanPlan.All(FanMode.Full).Only(channels);
+        bool mixed = current.Active && !turbo && !full;
         this.NormalFan.IsChecked = ready && !current.Active;
-        this.TurboFan.IsChecked = ready && current == FanPlan.All(FanMode.Turbo);
-        this.FullFan.IsChecked = ready && current == FanPlan.All(FanMode.Full);
-        this.CustomFan.IsChecked = ready && current.Mixed;
-        this.Preview.SetRotation(!ready ? 0 : current.Mixed ? 1.5 : current.Cpu switch
-        {
-            FanMode.Turbo => 2,
-            FanMode.Full => 3.5,
-            _ => 1
-        });
+        this.TurboFan.IsChecked = ready && turbo;
+        this.FullFan.IsChecked = ready && full;
+        this.CustomFan.IsChecked = ready && mixed;
+        this.Preview.SetRotation(!ready ? 0 : mixed ? 1.5 : full ? 3.5 : turbo ? 2 : 1);
     }
 
     private async void ChooseFanProfile(object sender, RoutedEventArgs e)
@@ -201,11 +225,12 @@ public partial class MainWindow
 
         this.ShowFanSelection();
 
+        int channels = this.fanStatus.Channels;
         FanPlan requested;
 
         if (button == this.CustomFan)
         {
-            var editor = new FanEditor(this.customFans ?? this.fanStatus.Plan) { Owner = this };
+            var editor = new FanEditor(this.customFans ?? this.fanStatus.Plan, channels) { Owner = this };
 
             if (editor.ShowDialog() != true)
             {
@@ -229,7 +254,7 @@ public partial class MainWindow
                 await this.poll;
             }
 
-            if (this.fanStatus.State != FanState.Ready)
+            if (!this.fanStatus.CanControl || this.fanStatus.Channels != channels)
             {
                 return;
             }
@@ -238,9 +263,9 @@ public partial class MainWindow
 
             this.FanButtons.IsEnabled = false;
             this.ShowFanMessage("ConfirmingFans");
-            await this.UpdateFans(requested);
+            await this.UpdateFans(requested.Only(channels));
 
-            if (button == this.CustomFan && this.fanStatus.State == FanState.Ready)
+            if (button == this.CustomFan && this.fanStatus.CanControl)
             {
                 this.customFans = requested;
             }

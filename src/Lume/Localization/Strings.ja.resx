@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>別のファン制御ソフトが動作中です</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>マザーボードの管理ソフトが動作中です。このソフトを自動起動から外して再起動してからファンプロファイルを使用してください。</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>CPU ファンと最初の 2 つのケースファンのみが対象です。</value></data>
+    <data name="Complete" xml:space="preserve"><value>全制御</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>CPU ファンとケースファンの 2 系統を制御できます。</value></data>
+    <data name="Partial" xml:space="preserve"><value>一部対応</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>確認できた系統だけにプロファイルを適用します。ほかのファンの設定は変わりません。</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>このコントローラーでは点灯、呼吸、点滅のみ使用できます。</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>各端子は一度に 1 色を表示します。嵐では端子のすべての LED が同時に光ります。</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>ファン 1 {0} rpm、ファン 2 {1} rpm、ファン 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>互換性</value></data>
 </root>

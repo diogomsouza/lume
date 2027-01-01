@@ -17,7 +17,8 @@ internal sealed class FanDevice : IFanDevice
     private IHardware? embedded;
     private ISensor? temperature;
     private ISensor?[] tachometers = [];
-    private IControl[] outputs = [];
+    private bool generic;
+    private IControl?[] outputs = [];
 
     public FanState Availability
     {
@@ -84,7 +85,28 @@ internal sealed class FanDevice : IFanDevice
 
             var board = BoardInfo.Read();
 
-            return board.Vendor != BoardVendor.Unknown && owner == board.RecoveryId ? mask : -1;
+            if (board.Vendor == BoardVendor.Unknown || owner != board.RecoveryId)
+            {
+                return -1;
+            }
+
+            // Recovery reads Pending again after discovery. Never replay a logical
+            // channel against a different chip, connector order or partial map.
+            if (this.map != null)
+            {
+                if (key?.GetValue("Mapping") is { } signature)
+                {
+                    return signature is string mapping && mapping == this.map.Signature ? mask : -1;
+                }
+
+                // Older versions could only acquire their original complete map.
+                if (FanMap.PreviousOutputs(board) is not { } previous || !this.map.Outputs.SequenceEqual(previous))
+                {
+                    return -1;
+                }
+            }
+
+            return mask;
         }
         set
         {
@@ -92,6 +114,12 @@ internal sealed class FanDevice : IFanDevice
 
             if (value != 0)
             {
+                if (this.map == null || (value & this.map.Channels) != value)
+                {
+                    throw new InvalidOperationException("Cannot acquire unmapped fan outputs.");
+                }
+
+                key.SetValue("Mapping", this.map.Signature);
                 key.SetValue("Product", this.identity?.RecoveryId ?? throw new InvalidOperationException());
             }
 
@@ -102,7 +130,7 @@ internal sealed class FanDevice : IFanDevice
     private void Open()
     {
         this.identity = BoardInfo.Read();
-        var candidate = FanMap.ForBoard(this.identity);
+        var legacy = this.identity.Vendor == BoardVendor.Asus ? FanMap.ForProduct(this.identity.Product) : null;
         this.computer = new Computer(new Settings()) { IsMotherboardEnabled = true, IsCpuEnabled = true };
         this.computer.Open();
 
@@ -115,9 +143,9 @@ internal sealed class FanDevice : IFanDevice
 
         var chips = board.SubHardware.Where(h => h.HardwareType == HardwareType.SuperIO).ToArray();
 
-        if (chips.Length > 1 && this.identity.Vendor != BoardVendor.Asus && candidate != null)
+        if (chips.Length > 1 && this.identity.Vendor != BoardVendor.Asus)
         {
-            chips = chips.Where(h => h.Name == candidate.Chip).ToArray();
+            chips = chips.Where(h => FanMap.Controller(this.identity.Vendor, h.Name) != null).ToArray();
         }
 
         if (chips.Length != 1)
@@ -134,36 +162,49 @@ internal sealed class FanDevice : IFanDevice
 
         this.tachometers = FanMap.Monitor(fans);
 
+        if (legacy == null && this.tachometers.All(s => s == null))
+        {
+            // Show only numbered tachometers. These have no CPU or case role.
+            ISensor? Numbered(int index) => fans.Where(s => s.Index == index).ToArray() is [var fan] &&
+                fan.Name == $"Fan #{index + 1}" ? fan : null;
+
+            this.tachometers = [Numbered(0), null, Numbered(1), Numbered(2)];
+            this.generic = true;
+
+            return;
+        }
+
+        var candidate = legacy ?? FanMap.Discover(this.identity, this.chip.Name, fans, controls);
+
         if (candidate == null ||
-            !candidate.Matches(this.chip.Name, fans, controls) ||
+            (legacy != null && !legacy.Matches(this.chip.Name, fans, controls)) ||
             this.computer.Hardware.Where(h => h.HardwareType == HardwareType.Cpu).ToArray() is not [var processor])
         {
             return;
         }
 
-        ISensor? optional;
+        if (legacy != null)
+        {
+            ISensor optional;
 
-        if (candidate.Banks != FanBanks.Asus)
-        {
-            optional = this.tachometers[1];
-        }
-        else if (candidate.CpuOptional is int index)
-        {
-            optional = fans[index];
-        }
-        else if (board.SubHardware.Where(h => h.HardwareType == HardwareType.EmbeddedController).ToArray() is [var ec] &&
-            ec.Sensors.Where(s => s.SensorType == SensorType.Fan && s.Name == "CPU Optional Fan").ToArray() is [var sensor])
-        {
-            this.embedded = ec;
-            optional = sensor;
-        }
-        else
-        {
-            return;
+            if (legacy.CpuOptional is int index)
+            {
+                optional = fans[index];
+            }
+            else if (board.SubHardware.Where(h => h.HardwareType == HardwareType.EmbeddedController).ToArray() is [var ec] &&
+                ec.Sensors.Where(s => s.SensorType == SensorType.Fan && s.Name == "CPU Optional Fan").ToArray() is [var sensor])
+            {
+                this.embedded = ec;
+                optional = sensor;
+            }
+            else
+            {
+                return;
+            }
+
+            this.tachometers = [fans[legacy.Cpu], optional, fans[legacy.Case1], fans[legacy.Case2]];
         }
 
-        ISensor Tachometer(int channel) => fans.Single(sensor => sensor.Index == candidate.Outputs[channel]);
-        this.tachometers = [Tachometer(0), optional, Tachometer(1), Tachometer(2)];
         processor.Update();
 
         if (processor.Sensors.Where(s => s.SensorType == SensorType.Temperature && s.Name is "CPU Package" or "Core (Tctl/Tdie)" or "Core (Tctl)").ToArray() is not [var package])
@@ -173,7 +214,7 @@ internal sealed class FanDevice : IFanDevice
 
         this.cpu = processor;
         this.temperature = package;
-        this.outputs = candidate.Outputs.Select(i => controls.Single(s => s.Index == i).Control).ToArray();
+        this.outputs = candidate.Outputs.Select(i => i < 0 ? null : controls.Single(s => s.Index == i).Control).ToArray();
         this.map = candidate;
     }
 
@@ -213,7 +254,7 @@ internal sealed class FanDevice : IFanDevice
 
             if (this.map == null)
             {
-                return new FanReading([], [], [], rpm, -1, FanState.Monitoring);
+                return new FanReading([], [], [], rpm, -1, FanState.Monitoring, Generic: this.generic);
             }
 
             int degrees = -1;
@@ -247,13 +288,13 @@ internal sealed class FanDevice : IFanDevice
         }
     }
 
-    // NCT6701D and NCT6798D use the same bank offsets in LHM 0.9.6.
+    // The supported Nuvoton families use these bank offsets in LHM 0.9.6.
     // Fail if the format changes. All writes go through the public IControl API.
     internal static FanReading Decode(FanMap map, string report, int[] rpm, int degrees)
     {
         if (map.Banks == FanBanks.Ite8689)
         {
-            return DecodeIte(report, rpm, degrees);
+            return DecodeIte(map, report, rpm, degrees);
         }
 
         int[] sources = new int[3], modes = new int[3], commands = new int[3];
@@ -270,8 +311,8 @@ internal sealed class FanDevice : IFanDevice
                 continue;
             }
 
-            int output = row[..4] switch { "0100" => 0, "0200" => 1, "0300" => 2, "0800" => 3, "0900" => 4, "0A00" => 5, _ => -1 };
-            int index = Array.IndexOf(map.Outputs, output);
+            int output = row[..4] switch { "0100" => 0, "0200" => 1, "0300" => 2, "0800" => 3, "0900" => 4, "0A00" => 5, "0B00" => 6, _ => -1 };
+            int index = output < 0 ? -1 : Array.IndexOf(map.Outputs, output);
 
             if (index < 0 || !char.IsWhiteSpace(row[4]))
             {
@@ -300,17 +341,17 @@ internal sealed class FanDevice : IFanDevice
             found |= 1 << index;
         }
 
-        if (found != 7)
+        if (found != map.Channels)
         {
             throw new InvalidDataException("Incomplete controller report.");
         }
 
-        return new FanReading(sources, modes, commands, rpm, degrees, Banks: map.Banks);
+        return new FanReading(sources, modes, commands, rpm, degrees, Banks: map.Banks, Channels: map.Channels);
     }
 
     // The IT8689E dump contains four banks. Only bank zero has the three
     // primary fan mode registers and their separate eight-bit PWM commands.
-    private static FanReading DecodeIte(string report, int[] rpm, int degrees)
+    private static FanReading DecodeIte(FanMap map, string report, int[] rpm, int degrees)
     {
         var rows = new Dictionary<int, string[]>();
         bool selected = false;
@@ -360,28 +401,36 @@ internal sealed class FanDevice : IFanDevice
 
         int main = ReadByte(0x13);
 
-        return new FanReading([main, main, main],
-            [ReadByte(0x15), ReadByte(0x16), ReadByte(0x17)],
-            [ReadByte(0x63), ReadByte(0x6B), ReadByte(0x73)],
-            rpm,
-            degrees,
-            Banks: FanBanks.Ite8689);
+        int[] modes = new int[3], commands = new int[3];
+
+        for (int i = 0; i < map.Outputs.Length; i++)
+        {
+            int pin = map.Outputs[i];
+
+            if (pin >= 0)
+            {
+                modes[i] = ReadByte(0x15 + pin);
+                commands[i] = ReadByte(0x63 + 8 * pin);
+            }
+        }
+
+        return new FanReading([main, main, main], modes, commands, rpm, degrees, Banks: FanBanks.Ite8689, Channels: map.Channels);
     }
 
     public void Set(int channel, int? percent)
     {
-        if (this.map == null)
+        if (this.map == null || channel is < 0 or > 2 || this.outputs[channel] is not { } output)
         {
             throw new InvalidOperationException("No verified PWM channel map.");
         }
 
         if (percent == null)
         {
-            this.outputs[channel].SetDefault();
+            output.SetDefault();
         }
         else if (percent is >= 75 and <= 100 && this.Availability == FanState.Ready)
         {
-            this.outputs[channel].SetSoftware(percent.Value);
+            output.SetSoftware(percent.Value);
         }
         else
         {

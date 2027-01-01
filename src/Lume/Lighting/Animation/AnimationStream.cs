@@ -16,7 +16,7 @@ internal static class AnimationStream
         BoardInfo board,
         LightingSetup profile,
         EventWaitHandle stop,
-        Action<int, string> started,
+        Action<int, string, LightingSupport> started,
         Measurement? measurement = null)
     {
         if (board.Vendor != BoardVendor.Asus)
@@ -24,7 +24,7 @@ internal static class AnimationStream
             using var controller = UsbLighting.Open(board);
 
             controller.Start(profile);
-            started(controller.Count, controller.Description);
+            started(controller.Count, controller.Description, controller.Support);
             Animate(stop, controller.Render, null, measurement);
 
             return;
@@ -45,7 +45,7 @@ internal static class AnimationStream
             throw LightingError.Io("ConfirmHeadersFailed");
         }
 
-        started(layout.Headers.Count, layout.Description);
+        started(layout.Headers.Count, layout.Description, LightingSupport.Full);
 
         int Render(double time)
         {

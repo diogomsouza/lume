@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>Altro controller ventole attivo</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>È attivo un servizio della scheda madre. Riavvia senza il servizio prima di usare i profili delle ventole.</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>Solo la ventola della CPU e le prime due del case.</value></data>
+    <data name="Complete" xml:space="preserve"><value>Completo</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>I profili controllano la ventola della CPU e i due canali del case.</value></data>
+    <data name="Partial" xml:space="preserve"><value>Parziale</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>I profili si applicano solo ai canali verificati. Le altre ventole mantengono le impostazioni attuali.</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>Sono disponibili solo gli effetti Fisso, Respiro e Lampeggio.</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>Ogni connettore mostra un colore alla volta. In Tempesta tutti i LED del connettore lampeggiano insieme.</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>Ventola 1 {0} rpm, ventola 2 {1} rpm, ventola 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>Compatibilità</value></data>
 </root>

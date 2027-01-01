@@ -16,12 +16,16 @@ internal static class FanHeaders
 
 public partial class FanEditor : Window
 {
-    private sealed class Row(int index, FanMode profile)
+    private sealed class Row(int index, FanMode profile, bool available)
     {
+        public Visibility Choices => available ? Visibility.Visible : Visibility.Collapsed;
+
+        public Visibility ReadOnly => available ? Visibility.Collapsed : Visibility.Visible;
+
         public string Name => index == 0 ? T("Processor") : T("Case", index);
 
         public string Header => index == 0
-            ? (FanHeaders.SharedCpu ? "CPU_FAN + CPU_OPT" : FanHeaders.Cpu)
+            ? (available && FanHeaders.SharedCpu ? "CPU_FAN + CPU_OPT" : FanHeaders.Cpu)
             : $"{FanHeaders.Case}_FAN{index}";
 
         public string Icon => index == 0
@@ -34,21 +38,25 @@ public partial class FanEditor : Window
 
         public bool Full { get; set; } = profile == FanMode.Full;
 
-        public FanMode Selected => this.Full ? FanMode.Full : this.Turbo ? FanMode.Turbo : FanMode.Normal;
+        public FanMode Selected => !available ? FanMode.Normal : this.Full ? FanMode.Full : this.Turbo ? FanMode.Turbo : FanMode.Normal;
     }
 
     private readonly Row[] rows;
 
-    internal FanEditor(FanPlan plan)
+    internal FanEditor(FanPlan plan, int channels)
     {
         this.InitializeComponent();
 
-        if (!FanHeaders.SharedCpu)
+        if (channels != 7)
+        {
+            this.CpuHint.Text = T("PartialTip");
+        }
+        else if (!FanHeaders.SharedCpu)
         {
             this.CpuHint.Text = T("CpuSeparate");
         }
 
-        this.rows = [new Row(0, plan.Cpu), new Row(1, plan.Case1), new Row(2, plan.Case2)];
+        this.rows = Enumerable.Range(0, 3).Select(i => new Row(i, plan[i], (channels & (1 << i)) != 0)).ToArray();
         this.Rows.ItemsSource = this.rows;
     }
 

@@ -20,15 +20,17 @@ internal sealed class Polychrome : UsbLighting
         byte[] lengths,
         byte enabled,
         byte swap,
-        int count)
+        int count,
+        bool basicOnly)
         : base(port, count, $"ASRock Polychrome · 26CE:01A2\nADDR_LED · {count}")
     {
         this.lengths = lengths;
         this.enabled = enabled;
         this.swap = swap;
+        this.Support = basicOnly || !this.PrepareFrame() ? LightingSupport.BasicEffects : LightingSupport.Full;
     }
 
-    internal static bool Supports(string model) => model is "B850M STEEL LEGEND WIFI" or "X870 STEEL LEGEND WIFI" or
+    private static bool HasThirdHeader(string model) => model is "B850M STEEL LEGEND WIFI" or "X870 STEEL LEGEND WIFI" or
         "X870E TAICHI" or "X870E TAICHI LITE" or "X870E NOVA WIFI" or "B650M PRO RS" or "B650M PRO RS WIFI";
 
     private static int Zone(int channel) => channel == 2 ? 7 : channel + 2;
@@ -51,10 +53,9 @@ internal sealed class Polychrome : UsbLighting
         byte swap = Query(port, 0x14, 3)[4];
         byte enabled = Query(port, 0x14, 1)[4];
 
-        if (!Supports(model) ||
-            (enabled & 0x0C) != 0x0C ||
+        if ((enabled & 0x04) == 0 ||
             lengths[2] is 0 or 0x1E ||
-            lengths[3] is 0 or 0x1E ||
+            ((enabled & 0x08) != 0 && lengths[3] is 0 or 0x1E) ||
             lengths.Any(n => n > 100) ||
             !lengths.AsSpan().SequenceEqual(Query(port, 0x14, 2).AsSpan(4, 8)) ||
             swap != Query(port, 0x14, 3)[4] ||
@@ -63,9 +64,19 @@ internal sealed class Polychrome : UsbLighting
             throw LightingError.Unsupported("UsbLayout");
         }
 
-        int count = (enabled & 0x80) != 0 && lengths[7] is not (0 or 0x1E) ? 3 : 2;
+        // Slots 2 and 3 are the standard addressable outputs. Slot 7 may
+        // control audio lighting. Never include an ambiguous slot in a frame.
+        int count = (enabled & 0x08) == 0 ? 1 : 2;
+        bool hasExtra = (enabled & 0x80) != 0 && lengths[7] is not (0 or 0x1E);
 
-        return new Polychrome(port, lengths, enabled, swap, count);
+        if (hasExtra && count == 2 && HasThirdHeader(model))
+        {
+            count = 3;
+        }
+
+        bool basicOnly = (enabled & swap) != 0 || ((enabled & 0x80) != 0 && count != 3);
+
+        return new Polychrome(port, lengths, enabled, swap, count, basicOnly);
     }
 
     protected override void Begin(LightingSetup setup)
@@ -95,11 +106,14 @@ internal sealed class Polychrome : UsbLighting
 
         // Direct packets include every zone. Do not rewrite the board's swap
         // calibration, or replace an unrelated running effect with a flat color.
-        if ((this.enabled & this.swap) != 0)
+        if (this.Support == LightingSupport.BasicEffects)
         {
             throw LightingError.Unsupported("UsbLayout");
         }
+    }
 
+    private bool PrepareFrame()
+    {
         int used = 0;
         int capacity = 8;
         var fixedColors = new List<(int Offset, int Count, byte[] Color)>();
@@ -124,7 +138,7 @@ internal sealed class Polychrome : UsbLighting
 
                 if (info[3] != zone || info[4] > 1 || info.AsSpan().IndexOfAnyExcept((byte)0) < 0)
                 {
-                    throw LightingError.Unsupported("UsbLayout");
+                    return false;
                 }
 
                 if (info[4] == 1)
@@ -147,6 +161,8 @@ internal sealed class Polychrome : UsbLighting
                 entry.Color.CopyTo(this.frame, (entry.Offset + i) * 3);
             }
         }
+
+        return true;
     }
 
     protected override int Send(int changes)

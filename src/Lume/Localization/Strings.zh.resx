@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>其他风扇控制程序正在运行</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>主板管理服务正在运行。请禁止该服务自动启动并重启电脑后再使用风扇配置。</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>仅控制 CPU 风扇和前两个机箱风扇。</value></data>
+    <data name="Complete" xml:space="preserve"><value>完整控制</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>配置可控制 CPU 风扇和两个机箱风扇通道。</value></data>
+    <data name="Partial" xml:space="preserve"><value>部分支持</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>配置仅应用于已确认的通道。其他风扇保持当前设置。</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>此控制器仅支持常亮、呼吸和闪烁。</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>每个接口一次显示一种颜色。风暴效果下同一接口的所有灯珠一起闪烁。</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>风扇 1 {0} rpm，风扇 2 {1} rpm，风扇 3 {2} rpm</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>兼容性</value></data>
 </root>

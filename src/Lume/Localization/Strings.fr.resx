@@ -185,4 +185,12 @@
     <data name="ControllerConflict" xml:space="preserve"><value>Autre contrôle des ventilateurs actif</value></data>
     <data name="ControllerConflictTip" xml:space="preserve"><value>Un service de la carte mère est actif. Redémarrez sans ce service avant d’utiliser les profils des ventilateurs.</value></data>
     <data name="CpuSeparate" xml:space="preserve"><value>Uniquement le ventilateur du processeur et les deux premiers du boîtier.</value></data>
+    <data name="Complete" xml:space="preserve"><value>Complet</value></data>
+    <data name="CompleteTip" xml:space="preserve"><value>Les profils contrôlent le ventilateur du processeur et les deux canaux du boîtier.</value></data>
+    <data name="Partial" xml:space="preserve"><value>Partiel</value></data>
+    <data name="PartialTip" xml:space="preserve"><value>Les profils s’appliquent uniquement aux canaux vérifiés. Les autres ventilateurs conservent leurs réglages.</value></data>
+    <data name="BasicEffectsTip" xml:space="preserve"><value>Seuls les effets fixe, respiration et clignotement sont disponibles.</value></data>
+    <data name="ZoneColorTip" xml:space="preserve"><value>Chaque connecteur affiche une seule couleur à la fois. En mode Orage, toutes ses LED clignotent ensemble.</value></data>
+    <data name="NumberedSpeeds" xml:space="preserve"><value>Ventilateur 1 {0} tr/min, ventilateur 2 {1} tr/min, ventilateur 3 {2} tr/min</value></data>
+    <data name="Compatibility" xml:space="preserve"><value>Compatibilité</value></data>
 </root>

@@ -31,7 +31,7 @@ internal sealed class FanSession(IFanDevice device)
 
         for (int i = 0; i < 3; i++)
         {
-            if (reading.Automatic(i) == ((mask & (1 << i)) != 0))
+            if (reading.Includes(i) && reading.Automatic(i) == ((mask & (1 << i)) != 0))
             {
                 return FanState.Restart;
             }
@@ -77,7 +77,7 @@ internal sealed class FanSession(IFanDevice device)
         if (reading.State == FanState.Monitoring && !this.ready)
         {
             // No request, including a forged profile, can acquire an unmapped channel.
-            return new FanStatus(FanState.Monitoring, default, reading.Rpm[0], reading.Rpm[1], reading.Rpm[2], reading.Rpm[3]);
+            return new FanStatus(FanState.Monitoring, default, reading.Rpm[0], reading.Rpm[1], reading.Rpm[2], reading.Rpm[3], Generic: reading.Generic);
         }
 
         state = Check(reading, this.owned);
@@ -112,6 +112,13 @@ internal sealed class FanSession(IFanDevice device)
         }
 
         var next = request ?? this.current;
+
+        // The service is the authority even for a stale or malformed client.
+        if (next.Only(reading.Channels) != next)
+        {
+            return this.Fail(FanState.Unsupported);
+        }
+
         int nextMask = 0;
         bool changed = false;
 
@@ -190,7 +197,13 @@ internal sealed class FanSession(IFanDevice device)
 
         this.current = next;
 
-        return new FanStatus(FanState.Ready, this.current, reading.Rpm[0], reading.Rpm[1], reading.Rpm[2], reading.Rpm[3]);
+        return new FanStatus(reading.Channels == 7 ? FanState.Ready : FanState.Partial,
+            this.current,
+            reading.Rpm[0],
+            reading.Rpm[1],
+            reading.Rpm[2],
+            reading.Rpm[3],
+            reading.Channels);
     }
 
     private static bool Confirmed(FanReading reading, int index, int percent)
@@ -200,7 +213,8 @@ internal sealed class FanSession(IFanDevice device)
 
     private bool Unchanged(FanReading reading)
     {
-        return reading.Banks == this.initial.Banks && reading.Sources.SequenceEqual(this.initial.Sources) &&
+        return reading.Channels == this.initial.Channels && reading.Banks == this.initial.Banks &&
+            reading.Sources.SequenceEqual(this.initial.Sources) &&
             Enumerable.Range(0, 3).All(i => reading.Manual(i) || reading.Modes[i] == this.initial.Modes[i]);
     }
 
@@ -240,7 +254,7 @@ internal sealed class FanSession(IFanDevice device)
                 continue;
             }
 
-            if (last.Banks == this.initial.Banks && last.Sources[i] == this.initial.Sources[i] && last.Manual(i))
+            if (last.Banks == this.initial.Banks && last.Channels == this.initial.Channels && last.Sources[i] == this.initial.Sources[i] && last.Manual(i))
             {
                 try
                 {
@@ -263,7 +277,7 @@ internal sealed class FanSession(IFanDevice device)
 
         var actual = this.device.Read(controlsOnly: true);
 
-        if (actual.Banks != this.initial.Banks || Enumerable.Range(0, 3)
+        if (actual.Banks != this.initial.Banks || actual.Channels != this.initial.Channels || Enumerable.Range(0, 3)
             .Any(i =>
                 (this.owned & (1 << i)) != 0 &&
                 (!actual.Automatic(i) || ((released & (1 << i)) != 0 && (actual.Modes[i] != this.initial.Modes[i] || actual.Sources[i] != this.initial.Sources[i])))))
@@ -298,7 +312,7 @@ internal sealed class FanSession(IFanDevice device)
 
         var sample = board.Read(controlsOnly: true);
 
-        if (!sample.Valid)
+        if (!sample.Valid || (sample.Channels & mask) != mask || board.Pending != mask)
         {
             return false;
         }
@@ -335,7 +349,7 @@ internal sealed class FanSession(IFanDevice device)
         // Do not call Close here. It would restore the manual PWM value found after the failure.
         var result = board.Read(controlsOnly: true);
 
-        if (!result.Valid || Enumerable.Range(0, 3).Any(i => (remaining & (1 << i)) != 0 && !Confirmed(result, i, 100)))
+        if (!result.Valid || result.Channels != sample.Channels || Enumerable.Range(0, 3).Any(i => (remaining & (1 << i)) != 0 && !Confirmed(result, i, 100)))
         {
             throw new IOException("Could not confirm emergency fan speed.");
         }

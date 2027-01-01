@@ -18,17 +18,15 @@ internal sealed class Fusion : UsbLighting
         this.config = config;
     }
 
-    private static string? Headers(string model) => model switch
+    // Some boards split the first signal across two sockets. The physical
+    // labels are a display hint and never authorize another output.
+    private static string Headers(string model) => model switch
     {
-        "B650 AORUS ELITE" or "B650 AORUS ELITE AX" or "B650 GAMING X AX" or
-        "B650M AORUS ELITE" or "B650M AORUS ELITE AX" or "B650M AORUS PRO AX" => "D_LED1 / D_LED2",
         "B650 EAGLE AX" or "B650 AORUS ELITE V2" or "B650 AORUS ELITE AX V2" or "B650 AORUS ELITE AX ICE" => "ARGB_V2_1+3 / ARGB_V2_2",
-        _ => null
+        _ => "D_LED1 / D_LED2"
     };
 
-    internal static bool Supports(string model) => Headers(model) != null;
-
-    internal static Fusion Detect(ILightingPort port, string model)
+    private static byte[] Query(ILightingPort port)
     {
         var info = new byte[64];
         info[0] = 0xCC;
@@ -38,9 +36,25 @@ internal sealed class Fusion : UsbLighting
         info[1] = 0;
         port.GetFeature(info);
 
+        return info;
+    }
+
+    internal static Fusion Detect(ILightingPort port, string model)
+    {
+        byte[] info = Query(port);
         uint firmware = BinaryPrimitives.ReadUInt32LittleEndian(info.AsSpan(4));
 
-        if (info[0] != 0xCC || info[2] != 0 || firmware is 0 or uint.MaxValue || Headers(model) is not string labels)
+        if (info[0] != 0xCC || info[2] != 0 || firmware is 0 or uint.MaxValue)
+        {
+            throw LightingError.Unsupported("UsbLayout");
+        }
+
+        byte[] confirm = Query(port);
+
+        if (confirm[0] != 0xCC ||
+            confirm[2] != 0 ||
+            !info.AsSpan(4, 5).SequenceEqual(confirm.AsSpan(4, 5)) ||
+            !info.AsSpan(44, 8).SequenceEqual(confirm.AsSpan(44, 8)))
         {
             throw LightingError.Unsupported("UsbLayout");
         }
@@ -61,7 +75,7 @@ internal sealed class Fusion : UsbLighting
             counts[i] = capacities[code];
         }
 
-        return new Fusion(port, counts, info, labels);
+        return new Fusion(port, counts, info, Headers(model));
     }
 
     protected override void Begin(LightingSetup setup)

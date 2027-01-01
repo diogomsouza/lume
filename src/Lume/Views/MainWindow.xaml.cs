@@ -7,6 +7,7 @@ using System.Windows.Shapes;
 using Lume.Controls;
 using Lume.Lighting;
 using Lume.Lighting.Profiles;
+using Lume.Lighting.Usb;
 using Lume.Localization;
 using Lume.ServiceClient;
 using Lume.Storage;
@@ -377,16 +378,23 @@ public partial class MainWindow : Window
 
         try
         {
-            var (count, description, _) = await Task.Run(() => Playback.Inspect());
+            var (count, description, _, support) = await Task.Run(() => Playback.Inspect());
 
             if (this.setup.Individual && count != this.setup.Channels.Length)
             {
-                this.ShowController(count, description);
+                this.ShowController(count, description, support);
 
                 return;
             }
 
-            this.ShowController(count, description);
+            this.ShowController(count, description, support);
+
+            if (support == LightingSupport.BasicEffects && this.setup.Streaming)
+            {
+                this.SetStatus("BasicEffectsTip", true);
+
+                return;
+            }
 
             var pending = this.setup;
 

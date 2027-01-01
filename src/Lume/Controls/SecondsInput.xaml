@@ -1,0 +1,60 @@
+<UserControl x:Class="Lume.Controls.SecondsInput" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="34" Focusable="False">
+    <UserControl.Resources>
+        <Style TargetType="RepeatButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="37"/>
+            <Setter Property="Foreground" Value="#D7DCEA"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Interval" Value="80"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border x:Name="Surface" Background="#242735" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#354151"/>
+                                <Setter Property="Foreground" Value="#68F0C7"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#173732"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border x:Name="Frame" CornerRadius="8" Background="#11141E" BorderThickness="1">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="#343B4B"/>
+                <Style.Triggers>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                        <Setter Property="BorderBrush" Value="#68F0C7"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <DockPanel>
+            <RepeatButton x:Name="Decrease" DockPanel.Dock="Left" Content="−" Click="Step"/>
+            <RepeatButton x:Name="Increase" DockPanel.Dock="Right" Content="+" Click="Step"/>
+            <Border Margin="0,2">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Lang.SecondsUnit}" Foreground="#A4ABBC" VerticalAlignment="Center"
+                               Margin="0,0,7,1" FontSize="13"/>
+                    <TextBox x:Name="Number" Foreground="#F3F5FB" Background="Transparent" BorderThickness="0"
+                             CaretBrush="#68F0C7" SelectionBrush="#288B78" VerticalContentAlignment="Center"
+                             HorizontalContentAlignment="Center" FontSize="14" Padding="12,0,0,0"
+                             TextChanged="Edit" PreviewKeyDown="HandleKey"/>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Border>
+</UserControl>

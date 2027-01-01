@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+app/
+design/
+dist/
+installed/
+data/
+TestResults/
+*.user

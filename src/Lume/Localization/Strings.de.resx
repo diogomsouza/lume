@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+    <resheader name="version"><value>2.0</value></resheader>
+    <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+    <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+    <data name="AppTitle" xml:space="preserve"><value>Lume · Beleuchtung und Lüfter</value></data>
+    <data name="Language" xml:space="preserve"><value>Sprache</value></data>
+    <data name="WindowsLanguage" xml:space="preserve"><value>Windows-Sprache verwenden</value></data>
+    <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+    <data name="Minimize" xml:space="preserve"><value>Minimieren</value></data>
+    <data name="HideToTray" xml:space="preserve"><value>In den Infobereich minimieren</value></data>
+    <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+    <data name="Lighting" xml:space="preserve"><value>Lüfterbeleuchtung</value></data>
+    <data name="LedsOn" xml:space="preserve"><value>LEDs an</value></data>
+    <data name="LedsOff" xml:space="preserve"><value>LEDs aus</value></data>
+    <data name="HeaderOn" xml:space="preserve"><value>{0} an</value></data>
+    <data name="HeaderOff" xml:space="preserve"><value>{0} aus</value></data>
+    <data name="ToggleHeader" xml:space="preserve"><value>{0} ein- oder ausschalten</value></data>
+    <data name="ToggleAll" xml:space="preserve"><value>Alle Anschlüsse ein- oder ausschalten</value></data>
+    <data name="KeepEffect" xml:space="preserve"><value>Der Effekt „{0}“ bleibt gespeichert.</value></data>
+    <data name="TurnOnHeader" xml:space="preserve"><value>{0} einschalten</value></data>
+    <data name="TurnOnLeds" xml:space="preserve"><value>LEDs einschalten</value></data>
+    <data name="Off" xml:space="preserve"><value>Aus</value></data>
+    <data name="Synced" xml:space="preserve"><value>Synchron</value></data>
+    <data name="Individual" xml:space="preserve"><value>Einzeln</value></data>
+    <data name="SyncTip" xml:space="preserve"><value>Gemeinsames Profil nutzen und einzelne Einstellungen behalten</value></data>
+    <data name="IndividualTip" xml:space="preserve"><value>Jeden Anschluss einzeln konfigurieren</value></data>
+    <data name="OneHeader" xml:space="preserve"><value>1 ARGB-Anschluss</value></data>
+    <data name="Headers" xml:space="preserve"><value>{0} ARGB-Anschlüsse</value></data>
+    <data name="Detecting" xml:space="preserve"><value>Aura-Controller wird erkannt…</value></data>
+    <data name="Unconfirmed" xml:space="preserve"><value>Controller nicht bestätigt</value></data>
+    <data name="Effect" xml:space="preserve"><value>Lichteffekt</value></data>
+    <data name="Static" xml:space="preserve"><value>Statisch</value></data>
+    <data name="Breathing" xml:space="preserve"><value>Atmen</value></data>
+    <data name="Blink" xml:space="preserve"><value>Blinken</value></data>
+    <data name="Cycle" xml:space="preserve"><value>Farbwechsel</value></data>
+    <data name="Rainbow" xml:space="preserve"><value>Regenbogen</value></data>
+    <data name="Storm" xml:space="preserve"><value>Gewitter</value></data>
+    <data name="FlashRate" xml:space="preserve"><value>Blitzfrequenz</value></data>
+    <data name="EffectSpeed" xml:space="preserve"><value>Effekttempo</value></data>
+    <data name="Slow" xml:space="preserve"><value>Langsam</value></data>
+    <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+    <data name="Fast" xml:space="preserve"><value>Schnell</value></data>
+    <data name="Color" xml:space="preserve"><value>Farbe</value></data>
+    <data name="Pairs" xml:space="preserve"><value>Hintergrund und Blitz</value></data>
+    <data name="Sequence" xml:space="preserve"><value>Farbreihenfolge</value></data>
+    <data name="TimePerPair" xml:space="preserve"><value>Dauer pro Paar</value></data>
+    <data name="Transition" xml:space="preserve"><value>Übergang</value></data>
+    <data name="TimingTip" xml:space="preserve"><value>Die Zeiten gelten für alle Paare dieser Palette.</value></data>
+    <data name="SecondsUnit" xml:space="preserve"><value>s</value></data>
+    <data name="TimeRange" xml:space="preserve"><value>{0} in Sekunden ({1} bis {2})</value></data>
+    <data name="Decrease" xml:space="preserve"><value>{0} verkürzen</value></data>
+    <data name="Increase" xml:space="preserve"><value>{0} verlängern</value></data>
+    <data name="ApplySave" xml:space="preserve"><value>Anwenden und speichern</value></data>
+    <data name="ApplyTip" xml:space="preserve"><value>Beleuchtung übernehmen und speichern</value></data>
+    <data name="ChooseColor" xml:space="preserve"><value>Eigene Farbe auswählen</value></data>
+    <data name="ColorPicker" xml:space="preserve"><value>Eigene Farbe</value></data>
+    <data name="UseColor" xml:space="preserve"><value>Übernehmen</value></data>
+    <data name="EditColor" xml:space="preserve"><value>Farbe ändern</value></data>
+    <data name="AddColor" xml:space="preserve"><value>Farbe hinzufügen</value></data>
+    <data name="AddPair" xml:space="preserve"><value>Paar hinzufügen</value></data>
+    <data name="Next" xml:space="preserve"><value>Weiter</value></data>
+    <data name="NewBackground" xml:space="preserve"><value>Neues Paar · Hintergrund (1/2)</value></data>
+    <data name="NewFlash" xml:space="preserve"><value>Neues Paar · Blitz (2/2)</value></data>
+    <data name="ColorNumber" xml:space="preserve"><value>Farbe {0}</value></data>
+    <data name="PairNumber" xml:space="preserve"><value>Paar {0}</value></data>
+    <data name="PairBackground" xml:space="preserve"><value>Paar {0} · Hintergrund</value></data>
+    <data name="PairFlash" xml:space="preserve"><value>Paar {0} · Blitz</value></data>
+    <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+    <data name="DragPair" xml:space="preserve"><value>Klicken zum Bearbeiten oder Paar ziehen</value></data>
+    <data name="DragColor" xml:space="preserve"><value>Klicken zum Bearbeiten oder Ziehen zum Sortieren</value></data>
+    <data name="PairOptions" xml:space="preserve"><value>Optionen für Paar {0}</value></data>
+    <data name="ColorOptions" xml:space="preserve"><value>Optionen für Farbe {0}</value></data>
+    <data name="EditBackground" xml:space="preserve"><value>Hintergrund ändern</value></data>
+    <data name="EditFlash" xml:space="preserve"><value>Blitz ändern</value></data>
+    <data name="MoveLeft" xml:space="preserve"><value>Nach links</value></data>
+    <data name="MoveRight" xml:space="preserve"><value>Nach rechts</value></data>
+    <data name="RemovePair" xml:space="preserve"><value>Paar entfernen</value></data>
+    <data name="RemoveColor" xml:space="preserve"><value>Farbe entfernen</value></data>
+    <data name="Fans" xml:space="preserve"><value>Lüfterdrehzahl</value></data>
+    <data name="Monitoring" xml:space="preserve"><value>Nur Anzeige</value></data>
+    <data name="MonitoringTip" xml:space="preserve"><value>Lume kann die Drehzahlen lesen, konnte aber die PWM-Steuerung und die erforderlichen Sensoren nicht bestätigen.</value></data>
+    <data name="Turbo" xml:space="preserve"><value>Turbo</value></data>
+    <data name="Full" xml:space="preserve"><value>Max.</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>Alle Kanäle an Q-Fan im BIOS zurückgeben</value></data>
+    <data name="TurboTip" xml:space="preserve"><value>Lume regelt die Drehzahl je nach CPU-Temperatur zwischen 75 und 100 %</value></data>
+    <data name="FullTip" xml:space="preserve"><value>Alle Kanäle auf 100 % halten, solange Lume läuft</value></data>
+    <data name="Custom" xml:space="preserve"><value>Benutzerdefiniert</value></data>
+    <data name="CustomTip" xml:space="preserve"><value>Eigenes Profil für jeden Anschluss wählen</value></data>
+    <data name="CheckingFans" xml:space="preserve"><value>Lüfter werden geprüft…</value></data>
+    <data name="ConfirmingFans" xml:space="preserve"><value>Lüfterprofile werden geprüft…</value></data>
+    <data name="SpeedSummary" xml:space="preserve"><value>Drehzahlen. CPU {0} rpm, Gehäuse 1 {1} rpm, Gehäuse 2 {2} rpm</value></data>
+    <data name="FanProfiles" xml:space="preserve"><value>Eigene Lüfterprofile</value></data>
+    <data name="CpuShared" xml:space="preserve"><value>Beide CPU-Lüfter verwenden dasselbe Profil.</value></data>
+    <data name="Processor" xml:space="preserve"><value>Prozessor</value></data>
+    <data name="Case" xml:space="preserve"><value>Gehäuse {0}</value></data>
+    <data name="ApplyProfiles" xml:space="preserve"><value>Übernehmen</value></data>
+    <data name="OpenLume" xml:space="preserve"><value>Lume öffnen</value></data>
+    <data name="TrayTemperature" xml:space="preserve"><value>CPU-Temperatur anzeigen</value></data>
+    <data name="Exit" xml:space="preserve"><value>Beenden</value></data>
+    <data name="PreviousVersion" xml:space="preserve"><value>Schließen Sie die vorherige Version von Lume und versuchen Sie es erneut.</value></data>
+    <data name="SavePreferenceError" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden. Sie gilt bis zum Beenden von Lume.</value></data>
+    <data name="WaitBeforeExit" xml:space="preserve"><value>Warten Sie vor dem Beenden, bis das Profil angewendet wurde.</value></data>
+    <data name="Temperatures" xml:space="preserve"><value>Temperaturen</value></data>
+    <data name="TemperatureTip" xml:space="preserve"><value>Aktuelle, minimale und maximale Temperaturen. Übersicht für CPU, wärmstes RAM-Modul und wärmste SSD.</value></data>
+    <data name="Overview" xml:space="preserve"><value>Übersicht</value></data>
+    <data name="CpuCores" xml:space="preserve"><value>CPU-Kerne</value></data>
+    <data name="Maximum" xml:space="preserve"><value>Maximum</value></data>
+    <data name="Minimum" xml:space="preserve"><value>Minimum</value></data>
+    <data name="Current" xml:space="preserve"><value>Aktuell</value></data>
+    <data name="Sensor" xml:space="preserve"><value>Sensor</value></data>
+    <data name="Waiting" xml:space="preserve"><value>Warte auf Messwerte…</value></data>
+    <data name="NoTabSensors" xml:space="preserve"><value>In dieser Ansicht sind keine Sensoren verfügbar.</value></data>
+    <data name="NoReadings" xml:space="preserve"><value>Keine Messwerte. Lume versucht es erneut.</value></data>
+    <data name="CheckingSensors" xml:space="preserve"><value>Sensoren werden geprüft…</value></data>
+    <data name="MonitorOffline" xml:space="preserve"><value>Überwachungsdienst nicht verfügbar</value></data>
+    <data name="NoSensors" xml:space="preserve"><value>Keine Sensoren verfügbar</value></data>
+    <data name="ExtremesSince" xml:space="preserve"><value>Tiefst- und Höchstwerte seit {0:HH:mm} Uhr</value></data>
+    <data name="Memory" xml:space="preserve"><value>Arbeitsspeicher</value></data>
+    <data name="Storage" xml:space="preserve"><value>Laufwerke</value></data>
+    <data name="Performance" xml:space="preserve"><value>Leistung · P-Kerne</value></data>
+    <data name="Efficiency" xml:space="preserve"><value>Effizienz · E-Kerne</value></data>
+    <data name="Cores" xml:space="preserve"><value>Kerne</value></data>
+    <data name="CpuPackage" xml:space="preserve"><value>CPU-Paket</value></data>
+    <data name="HottestCore" xml:space="preserve"><value>Wärmster Kern</value></data>
+    <data name="AverageCore" xml:space="preserve"><value>Mittlere Kerntemperatur</value></data>
+    <data name="Module" xml:space="preserve"><value>Modul {0}</value></data>
+    <data name="Drive" xml:space="preserve"><value>Laufwerk {0}</value></data>
+    <data name="CpuCore" xml:space="preserve"><value>CPU-Kern {0}</value></data>
+    <data name="Unsaved" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+    <data name="InvalidDuration" xml:space="preserve"><value>Die Dauer muss zwischen 1 und {0} ganzen Sekunden liegen.</value></data>
+    <data name="InvalidTransition" xml:space="preserve"><value>Der Übergang muss zwischen 0 und {0} ganzen Sekunden liegen.</value></data>
+    <data name="Applying" xml:space="preserve"><value>Beleuchtung wird angewendet…</value></data>
+    <data name="Saved" xml:space="preserve"><value>Beleuchtung gespeichert</value></data>
+    <data name="ApplyFailed" xml:space="preserve"><value>Profil konnte nicht angewendet werden. Für Details hier mit der Maus zeigen.</value></data>
+    <data name="CheckingAura" xml:space="preserve"><value>Aura-Controller wird geprüft…</value></data>
+    <data name="Active" xml:space="preserve"><value>Beleuchtungsprofil aktiv</value></data>
+    <data name="DifferentProfile" xml:space="preserve"><value>Das Profil weicht von der aktuellen Beleuchtung ab. Wenden Sie es an, um die LEDs zu aktualisieren.</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>Aura-Controller nicht bestätigt. Für Details hier mit der Maus zeigen.</value></data>
+    <data name="HeaderCountChanged" xml:space="preserve"><value>Die Anzahl der Ausgänge hat sich geändert. Prüfen Sie die Anschlüsse vor dem Anwenden.</value></data>
+    <data name="AsusConflict" xml:space="preserve"><value>Konflikt mit AsusFanControlService</value></data>
+    <data name="AsusConflictTip" xml:space="preserve"><value>Der ASUS-Dienst läuft. Deaktivieren Sie den Autostart von AsusFanControlService und starten Sie den PC neu, um Lume zu nutzen.</value></data>
+    <data name="Restart" xml:space="preserve"><value>Q-Fan prüfen und PC neu starten</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>Ein anderer Controller steuert den Chip oder die ASUS-Einstellungen sind noch aktiv. Starten Sie ohne andere Controller neu und prüfen Sie Q-Fan im BIOS.</value></data>
+    <data name="Recovery" xml:space="preserve"><value>Kühlung prüfen und PC neu starten</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>Lume konnte die Rückgabe der Steuerung an Q-Fan nicht bestätigen. Prüfen Sie die Lüfter und starten Sie den PC neu, bevor Sie Lüfterprofile verwenden.</value></data>
+    <data name="MissingDriver" xml:space="preserve"><value>PawnIO nicht verfügbar</value></data>
+    <data name="MissingDriverTip" xml:space="preserve"><value>Prüfen Sie, ob Windows den PawnIO-Treiber geladen hat. Wurde er entfernt, führen Sie das Lume-Setup erneut aus.</value></data>
+    <data name="Unsupported" xml:space="preserve"><value>Lüftersteuerung hier nicht verfügbar</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>Lume konnte das ASUS-Mainboard, den Lüftercontroller oder die Lüfteranschlüsse nicht erkennen. Prüfen Sie die Hardwarekompatibilität.</value></data>
+    <data name="SensorFault" xml:space="preserve"><value>Sensoren und Lüfter prüfen</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>Ungültiger Messwert für Temperatur, Drehzahl oder Controller. Prüfen Sie vor dem nächsten Versuch alle vier Lüfter.</value></data>
+    <data name="FanOffline" xml:space="preserve"><value>Lüfterdienst nicht verfügbar</value></data>
+    <data name="FanOfflineTip" xml:space="preserve"><value>Prüfen Sie den Dienst LumeFans und öffnen Sie die vom Setup installierte Version von Lume.</value></data>
+    <data name="UnknownBoard" xml:space="preserve"><value>Unbekanntes Mainboard</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>Der Aura-Controller ist noch belegt.</value></data>
+    <data name="OtherVersion" xml:space="preserve"><value>Eine andere Lume-Version steuert die LEDs. Beenden Sie diese über das Infobereichsmenü, bevor Sie Geräte suchen.</value></data>
+    <data name="AnimationFailed" xml:space="preserve"><value>Animation konnte nicht gestartet werden.</value></data>
+    <data name="DirectControlFailed" xml:space="preserve"><value>Lume konnte die direkte Steuerung nicht starten. Prüfen Sie das Protokoll.</value></data>
+    <data name="AnimationTimeout" xml:space="preserve"><value>Zeitüberschreitung beim Bestätigen der Animation durch den Controller.</value></data>
+    <data name="SessionActive" xml:space="preserve"><value>Eine Beleuchtungssitzung ist bereits aktiv.</value></data>
+    <data name="InvalidProfile" xml:space="preserve"><value>Ungültiges Beleuchtungsprofil.</value></data>
+    <data name="InvalidHeaders" xml:space="preserve"><value>Ungültige ARGB-Anschlusskonfiguration.</value></data>
+    <data name="MissingAura" xml:space="preserve"><value>Kein ASUS Aura USB-Controller des Mainboards gefunden.</value></data>
+    <data name="MultipleAura" xml:space="preserve"><value>Mehrere kompatible Aura-Controller gefunden. Automatische Auswahl abgebrochen.</value></data>
+    <data name="IncompatibleHid" xml:space="preserve"><value>Die HID-Schnittstelle von Aura USB {0:X4} ist inkompatibel.</value></data>
+    <data name="InvalidMode" xml:space="preserve"><value>{0} meldete einen Modus außerhalb der erkannten ARGB-Kanäle.</value></data>
+    <data name="IncompleteReport" xml:space="preserve"><value>Unvollständige Aura-Antwort.</value></data>
+    <data name="ConfirmFailed" xml:space="preserve"><value>Der Controller hat die Änderung nicht bestätigt.</value></data>
+    <data name="ConfirmHeadersFailed" xml:space="preserve"><value>Der Controller hat die Anschlusskonfiguration nicht bestätigt.</value></data>
+    <data name="UnsupportedController" xml:space="preserve"><value>Gerät 0B05:{0:X4} ist kein unterstützter Mainboard-Controller.</value></data>
+    <data name="UnknownFirmware" xml:space="preserve"><value>Unbekannte Aura-Firmware ({0:X4}, {1}).</value></data>
+    <data name="UnsupportedLayout" xml:space="preserve"><value>Nicht unterstützte Konfiguration von {0} ({1} ARGB-Anschlüsse, {2} feste LEDs).</value></data>
+    <data name="WrongChannel" xml:space="preserve"><value>Der Controller hat einen anderen Aura-Kanal als angefordert zurückgegeben.</value></data>
+    <data name="AmbiguousMap" xml:space="preserve"><value>{0} meldete eine mehrdeutige ARGB-Zuordnung für Kanal {1}.</value></data>
+    <data name="CapacityUnknown" xml:space="preserve"><value>ARGB-Kapazität von Ausgang {0} auf {1} nicht bestätigt.</value></data>
+    <data name="IncompleteMap" xml:space="preserve"><value>{0} meldete eine unvollständige ARGB-Kanalzuordnung.</value></data>
+    <data name="InvalidReport" xml:space="preserve"><value>Ungültige Aura-Antwort für Bericht {0:X2}.</value></data>
+    <data name="IconError" xml:space="preserve"><value>Lume-Symbol konnte nicht geladen werden.</value></data>
+</root>

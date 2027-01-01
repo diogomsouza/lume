@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+    <resheader name="version"><value>2.0</value></resheader>
+    <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+    <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+    <data name="AppTitle" xml:space="preserve"><value>Lume · 灯光和风扇控制</value></data>
+    <data name="Language" xml:space="preserve"><value>语言</value></data>
+    <data name="WindowsLanguage" xml:space="preserve"><value>使用 Windows 语言</value></data>
+    <data name="Close" xml:space="preserve"><value>关闭</value></data>
+    <data name="Minimize" xml:space="preserve"><value>最小化</value></data>
+    <data name="HideToTray" xml:space="preserve"><value>最小化到托盘</value></data>
+    <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+    <data name="Lighting" xml:space="preserve"><value>风扇灯光</value></data>
+    <data name="LedsOn" xml:space="preserve"><value>LED 已开启</value></data>
+    <data name="LedsOff" xml:space="preserve"><value>LED 已关闭</value></data>
+    <data name="HeaderOn" xml:space="preserve"><value>{0} 已开启</value></data>
+    <data name="HeaderOff" xml:space="preserve"><value>{0} 已关闭</value></data>
+    <data name="ToggleHeader" xml:space="preserve"><value>开启或关闭 {0}</value></data>
+    <data name="ToggleAll" xml:space="preserve"><value>开启或关闭所有接口</value></data>
+    <data name="KeepEffect" xml:space="preserve"><value>Lume 将保留“{0}”效果。</value></data>
+    <data name="TurnOnHeader" xml:space="preserve"><value>开启 {0}</value></data>
+    <data name="TurnOnLeds" xml:space="preserve"><value>开启 LED</value></data>
+    <data name="Off" xml:space="preserve"><value>关闭</value></data>
+    <data name="Synced" xml:space="preserve"><value>同步</value></data>
+    <data name="Individual" xml:space="preserve"><value>单独</value></data>
+    <data name="SyncTip" xml:space="preserve"><value>使用共享配置并保留各接口设置</value></data>
+    <data name="IndividualTip" xml:space="preserve"><value>单独配置每个接口</value></data>
+    <data name="OneHeader" xml:space="preserve"><value>1 个 ARGB 接口</value></data>
+    <data name="Headers" xml:space="preserve"><value>{0} 个 ARGB 接口</value></data>
+    <data name="Detecting" xml:space="preserve"><value>正在检测 Aura 控制器…</value></data>
+    <data name="Unconfirmed" xml:space="preserve"><value>控制器未确认</value></data>
+    <data name="Effect" xml:space="preserve"><value>灯光效果</value></data>
+    <data name="Static" xml:space="preserve"><value>常亮</value></data>
+    <data name="Breathing" xml:space="preserve"><value>呼吸</value></data>
+    <data name="Blink" xml:space="preserve"><value>闪烁</value></data>
+    <data name="Cycle" xml:space="preserve"><value>颜色循环</value></data>
+    <data name="Rainbow" xml:space="preserve"><value>彩虹</value></data>
+    <data name="Storm" xml:space="preserve"><value>雷暴</value></data>
+    <data name="FlashRate" xml:space="preserve"><value>闪电频率</value></data>
+    <data name="EffectSpeed" xml:space="preserve"><value>效果速度</value></data>
+    <data name="Slow" xml:space="preserve"><value>慢速</value></data>
+    <data name="Normal" xml:space="preserve"><value>标准</value></data>
+    <data name="Fast" xml:space="preserve"><value>快速</value></data>
+    <data name="Color" xml:space="preserve"><value>颜色</value></data>
+    <data name="Pairs" xml:space="preserve"><value>背景和闪电</value></data>
+    <data name="Sequence" xml:space="preserve"><value>颜色顺序</value></data>
+    <data name="TimePerPair" xml:space="preserve"><value>每组时长</value></data>
+    <data name="Transition" xml:space="preserve"><value>过渡时间</value></data>
+    <data name="TimingTip" xml:space="preserve"><value>时间设置适用于此调色板中的所有颜色组。</value></data>
+    <data name="SecondsUnit" xml:space="preserve"><value>秒</value></data>
+    <data name="TimeRange" xml:space="preserve"><value>{0}（{1} 至 {2} 秒）</value></data>
+    <data name="Decrease" xml:space="preserve"><value>减少{0}</value></data>
+    <data name="Increase" xml:space="preserve"><value>增加{0}</value></data>
+    <data name="ApplySave" xml:space="preserve"><value>应用并保存</value></data>
+    <data name="ApplyTip" xml:space="preserve"><value>应用并保存灯光设置</value></data>
+    <data name="ChooseColor" xml:space="preserve"><value>选择自定义颜色</value></data>
+    <data name="ColorPicker" xml:space="preserve"><value>自定义颜色</value></data>
+    <data name="UseColor" xml:space="preserve"><value>使用颜色</value></data>
+    <data name="EditColor" xml:space="preserve"><value>编辑颜色</value></data>
+    <data name="AddColor" xml:space="preserve"><value>添加颜色</value></data>
+    <data name="AddPair" xml:space="preserve"><value>添加一组</value></data>
+    <data name="Next" xml:space="preserve"><value>下一步</value></data>
+    <data name="NewBackground" xml:space="preserve"><value>新建颜色组 · 背景 (1/2)</value></data>
+    <data name="NewFlash" xml:space="preserve"><value>新建颜色组 · 闪电 (2/2)</value></data>
+    <data name="ColorNumber" xml:space="preserve"><value>颜色 {0}</value></data>
+    <data name="PairNumber" xml:space="preserve"><value>第 {0} 组</value></data>
+    <data name="PairBackground" xml:space="preserve"><value>第 {0} 组 · 背景</value></data>
+    <data name="PairFlash" xml:space="preserve"><value>第 {0} 组 · 闪电</value></data>
+    <data name="Edit" xml:space="preserve"><value>编辑</value></data>
+    <data name="DragPair" xml:space="preserve"><value>点击编辑或拖动整组</value></data>
+    <data name="DragColor" xml:space="preserve"><value>点击编辑或拖动排序</value></data>
+    <data name="PairOptions" xml:space="preserve"><value>第 {0} 组选项</value></data>
+    <data name="ColorOptions" xml:space="preserve"><value>颜色 {0} 选项</value></data>
+    <data name="EditBackground" xml:space="preserve"><value>编辑背景</value></data>
+    <data name="EditFlash" xml:space="preserve"><value>编辑闪电</value></data>
+    <data name="MoveLeft" xml:space="preserve"><value>向左移动</value></data>
+    <data name="MoveRight" xml:space="preserve"><value>向右移动</value></data>
+    <data name="RemovePair" xml:space="preserve"><value>移除此组</value></data>
+    <data name="RemoveColor" xml:space="preserve"><value>移除颜色</value></data>
+    <data name="Fans" xml:space="preserve"><value>风扇转速</value></data>
+    <data name="Monitoring" xml:space="preserve"><value>仅监测</value></data>
+    <data name="MonitoringTip" xml:space="preserve"><value>可读取转速，但 Lume 无法确认 PWM 控制和所有必需的传感器。</value></data>
+    <data name="Turbo" xml:space="preserve"><value>加速</value></data>
+    <data name="Full" xml:space="preserve"><value>全速</value></data>
+    <data name="NormalTip" xml:space="preserve"><value>将所有通道交还 BIOS 的 Q-Fan 控制</value></data>
+    <data name="TurboTip" xml:space="preserve"><value>根据 CPU 温度在 75% 至 100% 之间调节风扇转速</value></data>
+    <data name="FullTip" xml:space="preserve"><value>Lume 运行时让所有通道保持 100%</value></data>
+    <data name="Custom" xml:space="preserve"><value>自定义</value></data>
+    <data name="CustomTip" xml:space="preserve"><value>为每个接口选择配置</value></data>
+    <data name="CheckingFans" xml:space="preserve"><value>正在检查风扇…</value></data>
+    <data name="ConfirmingFans" xml:space="preserve"><value>正在与主板确认风扇配置…</value></data>
+    <data name="SpeedSummary" xml:space="preserve"><value>风扇转速。CPU {0} rpm，机箱 1 {1} rpm，机箱 2 {2} rpm</value></data>
+    <data name="FanProfiles" xml:space="preserve"><value>自定义风扇配置</value></data>
+    <data name="CpuShared" xml:space="preserve"><value>两个 CPU 风扇共用同一配置。</value></data>
+    <data name="Processor" xml:space="preserve"><value>处理器</value></data>
+    <data name="Case" xml:space="preserve"><value>机箱 {0}</value></data>
+    <data name="ApplyProfiles" xml:space="preserve"><value>应用配置</value></data>
+    <data name="OpenLume" xml:space="preserve"><value>打开 Lume</value></data>
+    <data name="TrayTemperature" xml:space="preserve"><value>显示 CPU 温度</value></data>
+    <data name="Exit" xml:space="preserve"><value>退出</value></data>
+    <data name="PreviousVersion" xml:space="preserve"><value>请关闭旧版 Lume，然后重试。</value></data>
+    <data name="SavePreferenceError" xml:space="preserve"><value>无法保存偏好设置。此更改仅在退出 Lume 之前有效。</value></data>
+    <data name="WaitBeforeExit" xml:space="preserve"><value>请等待配置应用完成后再退出。</value></data>
+    <data name="Temperatures" xml:space="preserve"><value>温度</value></data>
+    <data name="TemperatureTip" xml:space="preserve"><value>查看当前、最低和最高温度。摘要显示 CPU、最热的内存条和最热的 SSD。</value></data>
+    <data name="Overview" xml:space="preserve"><value>概览</value></data>
+    <data name="CpuCores" xml:space="preserve"><value>CPU 核心</value></data>
+    <data name="Maximum" xml:space="preserve"><value>最高</value></data>
+    <data name="Minimum" xml:space="preserve"><value>最低</value></data>
+    <data name="Current" xml:space="preserve"><value>当前</value></data>
+    <data name="Sensor" xml:space="preserve"><value>传感器</value></data>
+    <data name="Waiting" xml:space="preserve"><value>正在等待读数…</value></data>
+    <data name="NoTabSensors" xml:space="preserve"><value>此选项卡中没有可用的传感器。</value></data>
+    <data name="NoReadings" xml:space="preserve"><value>暂无读数。Lume 将重试。</value></data>
+    <data name="CheckingSensors" xml:space="preserve"><value>正在检查传感器…</value></data>
+    <data name="MonitorOffline" xml:space="preserve"><value>监测服务不可用</value></data>
+    <data name="NoSensors" xml:space="preserve"><value>无可用传感器</value></data>
+    <data name="ExtremesSince" xml:space="preserve"><value>自 {0:HH:mm} 起的最低和最高温度</value></data>
+    <data name="Memory" xml:space="preserve"><value>内存</value></data>
+    <data name="Storage" xml:space="preserve"><value>存储</value></data>
+    <data name="Performance" xml:space="preserve"><value>性能核 · P-Core</value></data>
+    <data name="Efficiency" xml:space="preserve"><value>能效核 · E-Core</value></data>
+    <data name="Cores" xml:space="preserve"><value>核心</value></data>
+    <data name="CpuPackage" xml:space="preserve"><value>CPU 封装</value></data>
+    <data name="HottestCore" xml:space="preserve"><value>最高核心温度</value></data>
+    <data name="AverageCore" xml:space="preserve"><value>核心平均温度</value></data>
+    <data name="Module" xml:space="preserve"><value>内存条 {0}</value></data>
+    <data name="Drive" xml:space="preserve"><value>驱动器 {0}</value></data>
+    <data name="CpuCore" xml:space="preserve"><value>CPU 核心 {0}</value></data>
+    <data name="Unsaved" xml:space="preserve"><value>有未保存的更改</value></data>
+    <data name="InvalidDuration" xml:space="preserve"><value>持续时间必须为 1 到 {0} 之间的整数秒。</value></data>
+    <data name="InvalidTransition" xml:space="preserve"><value>过渡时间必须为 0 到 {0} 之间的整数秒。</value></data>
+    <data name="Applying" xml:space="preserve"><value>正在应用灯光设置…</value></data>
+    <data name="Saved" xml:space="preserve"><value>灯光设置已保存</value></data>
+    <data name="ApplyFailed" xml:space="preserve"><value>无法应用配置。将鼠标悬停在此处可查看详情。</value></data>
+    <data name="CheckingAura" xml:space="preserve"><value>正在检查 Aura 控制器…</value></data>
+    <data name="Active" xml:space="preserve"><value>灯光配置已启用</value></data>
+    <data name="DifferentProfile" xml:space="preserve"><value>配置与当前灯光不同。请应用配置以更新 LED。</value></data>
+    <data name="ControllerError" xml:space="preserve"><value>无法确认 Aura 控制器。将鼠标悬停在此处可查看详情。</value></data>
+    <data name="HeaderCountChanged" xml:space="preserve"><value>输出数量已更改。请在应用前检查接口。</value></data>
+    <data name="AsusConflict" xml:space="preserve"><value>与 AsusFanControlService 冲突</value></data>
+    <data name="AsusConflictTip" xml:space="preserve"><value>ASUS 服务正在运行。要使用 Lume，请禁用 AsusFanControlService 的自动启动并重启电脑。</value></data>
+    <data name="Restart" xml:space="preserve"><value>请检查 Q-Fan 并重启电脑</value></data>
+    <data name="RestartTip" xml:space="preserve"><value>其他控制器正在管理芯片，或 ASUS 设置仍然有效。请重启电脑，不要启动其他控制器，并在 BIOS 中检查 Q-Fan。</value></data>
+    <data name="Recovery" xml:space="preserve"><value>请检查散热并重启电脑</value></data>
+    <data name="RecoveryTip" xml:space="preserve"><value>Lume 无法确认 Q-Fan 是否已重新接管控制。使用风扇配置前，请检查风扇并重启电脑。</value></data>
+    <data name="MissingDriver" xml:space="preserve"><value>PawnIO 不可用</value></data>
+    <data name="MissingDriverTip" xml:space="preserve"><value>请检查 Windows 是否已加载 PawnIO 驱动程序。如果驱动程序已被删除，请重新运行 Lume 安装程序。</value></data>
+    <data name="Unsupported" xml:space="preserve"><value>此主板不支持风扇控制</value></data>
+    <data name="UnsupportedTip" xml:space="preserve"><value>Lume 无法识别 ASUS 主板、风扇控制器或风扇接口。请检查硬件兼容性。</value></data>
+    <data name="SensorFault" xml:space="preserve"><value>请检查传感器和风扇</value></data>
+    <data name="SensorFaultTip" xml:space="preserve"><value>温度、转速或控制器读数无效。请检查全部四个风扇后再试。</value></data>
+    <data name="FanOffline" xml:space="preserve"><value>风扇服务不可用</value></data>
+    <data name="FanOfflineTip" xml:space="preserve"><value>请检查 LumeFans 服务，并打开由安装向导安装的 Lume。</value></data>
+    <data name="UnknownBoard" xml:space="preserve"><value>未知主板</value></data>
+    <data name="ControllerBusy" xml:space="preserve"><value>Aura 控制器仍在忙碌中。</value></data>
+    <data name="OtherVersion" xml:space="preserve"><value>另一版本的 Lume 正在控制灯光。检测设备前，请在该版本的托盘菜单中选择“退出”。</value></data>
+    <data name="AnimationFailed" xml:space="preserve"><value>无法启动动画。</value></data>
+    <data name="DirectControlFailed" xml:space="preserve"><value>Lume 无法启动直接控制。请查看日志。</value></data>
+    <data name="AnimationTimeout" xml:space="preserve"><value>控制器确认动画超时。</value></data>
+    <data name="SessionActive" xml:space="preserve"><value>已有灯光会话正在运行。</value></data>
+    <data name="InvalidProfile" xml:space="preserve"><value>灯光配置无效。</value></data>
+    <data name="InvalidHeaders" xml:space="preserve"><value>ARGB 接口配置无效。</value></data>
+    <data name="MissingAura" xml:space="preserve"><value>未找到主板的 ASUS Aura USB 控制器。</value></data>
+    <data name="MultipleAura" xml:space="preserve"><value>发现多个兼容的 Aura 控制器。已取消自动选择。</value></data>
+    <data name="IncompatibleHid" xml:space="preserve"><value>Aura USB {0:X4} 的 HID 接口不兼容。</value></data>
+    <data name="InvalidMode" xml:space="preserve"><value>{0} 报告的模式超出了已检测到的 ARGB 通道。</value></data>
+    <data name="IncompleteReport" xml:space="preserve"><value>Aura 响应不完整。</value></data>
+    <data name="ConfirmFailed" xml:space="preserve"><value>控制器未确认更改。</value></data>
+    <data name="ConfirmHeadersFailed" xml:space="preserve"><value>控制器未确认接口配置。</value></data>
+    <data name="UnsupportedController" xml:space="preserve"><value>设备 0B05:{0:X4} 不是受支持的主板控制器。</value></data>
+    <data name="UnknownFirmware" xml:space="preserve"><value>无法识别 Aura 固件（{0:X4}，{1}）。</value></data>
+    <data name="UnsupportedLayout" xml:space="preserve"><value>不支持 {0} 的配置（{1} 个 ARGB 接口，{2} 个固定 LED）。</value></data>
+    <data name="WrongChannel" xml:space="preserve"><value>控制器返回的 Aura 通道与请求不符。</value></data>
+    <data name="AmbiguousMap" xml:space="preserve"><value>{0} 报告的通道 {1} 的 ARGB 映射不明确。</value></data>
+    <data name="CapacityUnknown" xml:space="preserve"><value>无法确认 {1} 上输出 {0} 的 ARGB 容量。</value></data>
+    <data name="IncompleteMap" xml:space="preserve"><value>{0} 返回的 ARGB 通道映射不完整。</value></data>
+    <data name="InvalidReport" xml:space="preserve"><value>Aura 对报告 {0:X2} 的响应无效。</value></data>
+    <data name="IconError" xml:space="preserve"><value>无法加载 Lume 图标。</value></data>
+</root>

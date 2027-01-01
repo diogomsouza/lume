@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <UseWPF>true</UseWPF>
+        <ApplicationIcon>Assets\Lume.ico</ApplicationIcon>
+        <Description>Lighting and fan control</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+        <Resource Include="Assets\Lume.ico" />
+        <Resource Include="Assets\Fan.png" />
+        <PackageReference Include="HidSharp" Version="2.6.4" />
+    </ItemGroup>
+</Project>

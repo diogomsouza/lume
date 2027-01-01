@@ -1,0 +1,89 @@
+using System.Diagnostics;
+using System.IO;
+using Lume.Lighting.Aura;
+using Lume.Lighting.Profiles;
+using AuraController = Lume.Lighting.Aura.Aura;
+
+namespace Lume.Lighting.Animation;
+
+internal static class AnimationStream
+{
+    public const int Fps = 30;
+
+    public static void Run(LightingSetup profile, EventWaitHandle stop, Action<AuraLayout> started, Measurement? measurement = null)
+    {
+        using var timer = new FrameTimer(stop);
+        using var stream = AuraController.Open(out var layout);
+        var animations = AuraProtocol.CreateAnimations(profile, layout);
+
+        foreach (var report in AuraProtocol.Encode(profile, layout, animations))
+        {
+            stream.Write(report);
+        }
+
+        Thread.Sleep(250);
+
+        if (!AuraController.Matches(stream, layout, profile))
+        {
+            throw LightingError.Io("ConfirmHeadersFailed");
+        }
+
+        started(layout);
+
+        var clock = Stopwatch.StartNew();
+        long frame = 1;
+        double nextCheck = 3;
+        double previous = 0;
+
+        while (true)
+        {
+            double delay = frame * 1000.0 / Fps - clock.Elapsed.TotalMilliseconds;
+
+            if (!timer.WaitForFrame(delay))
+            {
+                return;
+            }
+
+            double time = clock.Elapsed.TotalSeconds;
+
+            if (time - previous > 1)
+            {
+                throw new IOException("Resuming lighting.");
+            }
+
+            if (time >= nextCheck)
+            {
+                if (!AuraController.Matches(stream, layout, profile, verifyColors: false))
+                {
+                    throw new IOException("Direct mode interrupted.");
+                }
+
+                nextCheck = time + 3;
+            }
+
+            long index = Math.Max(frame, (long)(time * Fps));
+            long start = Stopwatch.GetTimestamp();
+            int sent = 0;
+
+            foreach (var animation in animations)
+            {
+                var reports = animation.Render(time);
+
+                foreach (var report in reports)
+                {
+                    stream.Write(report);
+                }
+
+                sent += reports.Length;
+            }
+
+            if (measurement != null && measurement.Record(time, time - previous, index - frame, sent, Stopwatch.GetElapsedTime(start).TotalMilliseconds))
+            {
+                return;
+            }
+
+            previous = time;
+            frame = index + 1;
+        }
+    }
+}

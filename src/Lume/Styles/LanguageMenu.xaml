@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="LanguageMenu" TargetType="ContextMenu">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="MinWidth" Value="222"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border CornerRadius="11" Background="#1B1F29" BorderBrush="#3B4252" BorderThickness="1" Padding="6">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="MenuItem">
+                    <Setter Property="OverridesDefaultStyle" Value="True"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Foreground" Value="#E4E9F4"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="MenuItem">
+                                <StackPanel>
+                                    <Border x:Name="Divider" Visibility="Collapsed" Background="#353B49" Height="1" Margin="7,5"/>
+                                    <Border x:Name="Row" Background="Transparent" Height="36" CornerRadius="7" Padding="11,0">
+                                        <DockPanel VerticalAlignment="Center">
+                                            <Path x:Name="Check" DockPanel.Dock="Right" Visibility="Hidden" Data="M1,6 L5,10 13,2"
+                                                  Margin="13,0,1,0" VerticalAlignment="Center" Stroke="#68F0C7" StrokeThickness="1.7"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                                        <Setter Property="Foreground" Value="#68F0C7"/>
+                                    </Trigger>
+                                    <Trigger Property="IsCheckable" Value="False">
+                                        <Setter TargetName="Divider" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Check" Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="#243C3C"/>
+                                        <Setter Property="Foreground" Value="#A2F7DE"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Foreground" Value="#A4ABBC"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

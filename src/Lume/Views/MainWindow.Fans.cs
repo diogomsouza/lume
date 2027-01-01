@@ -1,0 +1,249 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Lume.ServiceClient;
+using Lume.Shared;
+using static Lume.Localization.Localizer;
+
+namespace Lume.Views;
+
+public partial class MainWindow
+{
+    private readonly FanControl fans = new();
+    private readonly DispatcherTimer heartbeat = new();
+    private FanStatus fanStatus = new(FanState.Offline);
+    private FanPlan? customFans;
+    private Task? poll;
+    private bool applyingFans;
+
+    internal event Action<string>? FanWarning;
+
+    private void RefreshVentilation(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (this.IsVisible)
+        {
+            if (!this.FanButtons.IsEnabled && !this.applyingFans)
+            {
+                this.ShowFanMessage("CheckingFans");
+            }
+
+            this.PollFans();
+        }
+        else
+        {
+            this.FanPopup.IsOpen = false;
+
+            if (!this.fanStatus.Plan.Active && !this.applyingFans && this.poll == null)
+            {
+                this.DisconnectFans();
+            }
+        }
+    }
+
+    internal void DisconnectFans()
+    {
+        this.heartbeat.Stop();
+        this.fans.Dispose();
+
+        this.FanButtons.IsEnabled = false;
+    }
+
+    // Renew through the dispatcher so an unresponsive UI also loses control.
+    private async void PollFans()
+    {
+        if (this.applyingFans || this.poll != null)
+        {
+            return;
+        }
+
+        this.heartbeat.Stop();
+
+        this.poll = this.UpdateFans(null);
+
+        try
+        {
+            await this.poll;
+        }
+        finally
+        {
+            this.poll = null;
+        }
+    }
+
+    private async Task UpdateFans(FanPlan? plan)
+    {
+        var status = await this.fans.Exchange(plan);
+        bool lostControl = this.fanStatus.Plan.Active && status.State != FanState.Ready;
+        this.fanStatus = status;
+        bool ready = status.State == FanState.Ready;
+        this.FanButtons.IsEnabled = ready;
+        this.ShowFanSelection();
+
+        if (status.HasReadings)
+        {
+            static string Speed(int rpm) => rpm < 0 ? "—" : rpm.ToString();
+
+            var speeds = new
+            {
+                CpuRpm = Speed(status.CpuRpm),
+                OptionalRpm = Speed(status.OptionalRpm),
+                Case1Rpm = Speed(status.Case1Rpm),
+                Case2Rpm = Speed(status.Case2Rpm)
+            };
+
+            this.FanMonitoring.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+            this.FanReadings.DataContext = speeds;
+            this.FanReadings.Visibility = Visibility.Visible;
+            this.FanNotice.Visibility = Visibility.Collapsed;
+            System.Windows.Automation.AutomationProperties.SetName(this.FanReadings, T("SpeedSummary", speeds.CpuRpm, speeds.Case1Rpm, speeds.Case2Rpm));
+        }
+        else
+        {
+            this.ShowFanError(status.State, lostControl);
+        }
+
+        // A new window open will retry hardware detection on unsupported boards.
+        if ((this.IsVisible && status.State != FanState.Unsupported) || status.Plan.Active)
+        {
+            this.heartbeat.Interval = TimeSpan.FromSeconds(status.HasReadings ? 1 : 5);
+            this.heartbeat.Start();
+        }
+        else
+        {
+            this.DisconnectFans();
+        }
+    }
+
+    private void ShowFanError(FanState state, bool lostControl)
+    {
+        string message = state switch
+        {
+            FanState.AsusConflict => "AsusConflict",
+            FanState.Restart => "Restart",
+            FanState.Recovery => "Recovery",
+            FanState.MissingDriver => "MissingDriver",
+            FanState.Unsupported => "Unsupported",
+            FanState.SensorFault => "SensorFault",
+            _ => "FanOffline"
+        };
+
+        this.ShowFanMessage(message, message + "Tip");
+
+        if (lostControl && !this.IsVisible)
+        {
+            this.FanWarning?.Invoke(T(message));
+        }
+    }
+
+    private void ShowFanMessage(string message, string? detail = null)
+    {
+        this.FanMonitoring.Visibility = Visibility.Collapsed;
+        this.FanPopup.IsOpen = false;
+        this.FanReadings.Visibility = Visibility.Collapsed;
+        this.FanFeedback.SetResourceReference(TextBlock.TextProperty, "Lang." + message);
+
+        if (detail == null)
+        {
+            this.FanFeedback.ToolTip = null;
+        }
+        else
+        {
+            this.FanFeedback.SetResourceReference(ToolTipProperty, "Lang." + detail);
+        }
+
+        this.FanFeedback.Foreground = detail == null ? (Brush)this.Resources["Muted"] : Brushes.SandyBrown;
+        this.FanNotice.Visibility = Visibility.Visible;
+    }
+
+    private void OpenFanDetails(object sender, RoutedEventArgs e)
+    {
+        this.FanPopup.IsOpen = !this.FanPopup.IsOpen;
+    }
+
+    private void FanDetailsKeyDown(object sender, KeyEventArgs e)
+    {
+        if (this.FanPopup.IsOpen && e.Key is Key.Escape or Key.Tab)
+        {
+            this.FanPopup.IsOpen = false;
+            e.Handled = e.Key == Key.Escape;
+        }
+    }
+
+    private void ShowFanSelection()
+    {
+        bool ready = this.fanStatus.State == FanState.Ready;
+        var current = this.fanStatus.Plan;
+        this.NormalFan.IsChecked = ready && !current.Active;
+        this.TurboFan.IsChecked = ready && current == FanPlan.All(FanMode.Turbo);
+        this.FullFan.IsChecked = ready && current == FanPlan.All(FanMode.Full);
+        this.CustomFan.IsChecked = ready && current.Mixed;
+        this.Preview.SetRotation(!ready ? 0 : current.Mixed ? 1.5 : current.Cpu switch
+        {
+            FanMode.Turbo => 2,
+            FanMode.Full => 3.5,
+            _ => 1
+        });
+    }
+
+    private async void ChooseFanProfile(object sender, RoutedEventArgs e)
+    {
+        if (e.Source is not RadioButton button || this.applyingFans)
+        {
+            return;
+        }
+
+        this.ShowFanSelection();
+
+        FanPlan requested;
+
+        if (button == this.CustomFan)
+        {
+            var editor = new FanEditor(this.customFans ?? this.fanStatus.Plan) { Owner = this };
+
+            if (editor.ShowDialog() != true)
+            {
+                return;
+            }
+
+            requested = editor.Profiles;
+        }
+        else
+        {
+            requested = FanPlan.All(button == this.FullFan ? FanMode.Full : button == this.TurboFan ? FanMode.Turbo : FanMode.Normal);
+        }
+
+        this.applyingFans = true;
+        this.FanButtons.IsEnabled = false;
+
+        try
+        {
+            if (this.poll != null)
+            {
+                await this.poll;
+            }
+
+            if (this.fanStatus.State != FanState.Ready)
+            {
+                return;
+            }
+
+            this.heartbeat.Stop();
+
+            this.FanButtons.IsEnabled = false;
+            this.ShowFanMessage("ConfirmingFans");
+            await this.UpdateFans(requested);
+
+            if (button == this.CustomFan && this.fanStatus.State == FanState.Ready)
+            {
+                this.customFans = requested;
+            }
+        }
+        finally
+        {
+            this.applyingFans = false;
+        }
+    }
+}

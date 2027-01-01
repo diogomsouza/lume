@@ -1,0 +1,30 @@
+Lume — Fan control components
+
+Lume distributes the following libraries unchanged under the Mozilla Public
+License 2.0 (https://www.mozilla.org/MPL/2.0/). The links below point to the
+source code for each version.
+
+LibreHardwareMonitorLib 0.9.6 — LibreHardwareMonitor
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/3d331e3370efb858411f19511373eff65a218701
+
+BlackSharp.Core 1.0.7 — Florian K.
+https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
+
+DiskInfoToolkit 1.1.2 — Florian K.
+https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
+
+RAMSPDToolkit-NDD 1.4.2 — Florian K.
+https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
+
+Mono.Posix.NETStandard 1.0.0 — © Microsoft Corporation. All rights reserved.
+https://go.microsoft.com/fwlink/?linkid=869050
+
+HidSharp 2.6.4 — James F. Bellinger. See HidSharp.txt.
+For Microsoft .NET components, see dotnet-license.txt and dotnet-notices.txt.
+
+PawnIO 2.2.0 — © namazso. All rights reserved.
+Lume includes the official signed installer unchanged and runs it only if
+the driver is missing. Uninstalling Lume leaves PawnIO in place.
+https://pawnio.eu/
+https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0
+https://github.com/namazso/PawnIO

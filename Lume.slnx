@@ -1,0 +1,10 @@
+<Solution>
+    <Folder Name="/src/">
+        <File Path="src/Directory.Build.props" />
+        <Project Path="src/Lume/Lume.csproj" />
+        <Project Path="src/Lume.Fans/Lume.Fans.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Lume.Tests/Lume.Tests.csproj" />
+    </Folder>
+</Solution>
